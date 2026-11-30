@@ -1,4 +1,4 @@
--- UI only: these controls do not modify the character, physics, or camera.
+-- Presentation only. Supported controls are wired by Features/Movement.lua.
 return function(context)
     local tab = context.Window:AddTab("Movement")
     context.Tabs.Movement = tab
@@ -44,17 +44,9 @@ return function(context)
     })
     controls.Dash = movement:AddButton({
         Name = "Dash",
-        Callback = function()
-            context.UI:Notify({
-                Title = "Dash",
-                Content = "UI preview only — movement is not connected yet.",
-                Duration = 3,
-                Type = "Info",
-            })
-        end,
     })
     movement:AddLabel({
-        Text = "UI only: movement effects are not connected yet.",
+        Text = "Dash with the assigned key or button. Cooldown: 0.5s.",
         Style = "Dim",
     })
 
@@ -68,7 +60,7 @@ return function(context)
         Default = false,
     })
     controls.SprintSpeed = sprint:AddSlider({
-        Name = "Sprint Speed",
+        Name = "Sprint Speed (+WalkSpeed)",
         Min = 1,
         Max = 200,
         Default = 16,
