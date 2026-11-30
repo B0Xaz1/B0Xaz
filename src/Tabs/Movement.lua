@@ -53,7 +53,7 @@ return function(context)
     local sprint = tab:AddSection("Sprint", { Column = 1 })
     controls.Sprint = sprint:AddToggle({
         Name = "Sprint",
-        Default = false,
+        Default = true,
     })
     controls.AutoSprint = sprint:AddToggle({
         Name = "Auto Sprint",

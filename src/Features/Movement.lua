@@ -8,6 +8,7 @@ return function(context)
     local controls = context.Controls.Movement
     local connections = {}
     local humanoid, original
+    local toggled = false
     local held = false
     local heldKey
     local dash
@@ -30,6 +31,7 @@ return function(context)
 
     local function resetInput()
         held, heldKey = false, nil
+        toggled = false
     end
 
     local function attach(nextHumanoid)
@@ -62,10 +64,16 @@ return function(context)
     end
 
     local function sprinting()
+        if not controls.Sprint:GetValue() then
+            return false
+        end
         if controls.AutoSprint:GetValue() and humanoid.MoveDirection.Magnitude > 0 then
             return true
         end
-        return controls.Sprint:GetValue() or (controls.SprintMode:GetValue() == "Hold" and held)
+        if controls.SprintMode:GetValue() == "Hold" then
+            return held
+        end
+        return toggled
     end
 
     local function apply()
@@ -114,11 +122,11 @@ return function(context)
     controls.Dash:SetCallback(startDash)
     controls.DashKey:SetCallback(startDash)
     controls.SprintKey:SetCallback(function(keybind)
-        if isTypingOrBinding() then
+        if isTypingOrBinding() or not controls.Sprint:GetValue() then
             return
         end
         if controls.SprintMode:GetValue() == "Toggle" then
-            controls.Sprint:Toggle()
+            toggled = not toggled
         else
             held = true
             heldKey = keybind:GetKey()
@@ -129,9 +137,14 @@ return function(context)
         resetInput()
         apply()
     end)
-    for _, name in ipairs({ "WalkSpeed", "JumpPower", "Gravity", "Sprint", "SprintSpeed", "AutoSprint" }) do
+    for _, name in ipairs({ "WalkSpeed", "JumpPower", "Gravity", "SprintSpeed", "AutoSprint" }) do
         controls[name]:SetCallback(apply)
     end
+
+    controls.Sprint:SetCallback(function()
+        resetInput()
+        apply()
+    end)
 
     connect(Input.InputEnded, function(input)
         if input.KeyCode == heldKey or input.UserInputType == heldKey then

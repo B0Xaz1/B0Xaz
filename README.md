@@ -40,10 +40,13 @@ empty for now. Right Shift toggles menu visibility.
   menu is loaded. The UI defaults are applied on startup (16, 50, and 196.2).
 - JumpPower enables `Humanoid.UseJumpPower` so it also works in JumpHeight games.
 - Sprint Speed is an **additive boost**: WalkSpeed 16 + Sprint Speed 16 = 32.
-  The Sprint checkbox activates it directly. The assigned key either toggles that
-  checkbox or temporarily activates sprint while held, depending on Activation Mode.
+  The Sprint checkbox is an enable switch, on by default. The assigned key either
+  toggles sprint internally or activates it while held, depending on Activation
+  Mode. Key presses never change the checkbox; switching it off disables sprint
+  and clears the active key state.
 - Auto Sprint activates the boost while moving, without holding a key. It does not
-  stack another boost on top of manual sprint.
+  stack another boost on top of manual sprint. The Sprint enable switch also gates
+  Auto Sprint.
 - Infinite Jump uses jump requests, including while airborne.
 - Dash moves forward over approximately 0.15 seconds, with a 0.5-second cooldown.
   It sweeps the root part volume for collidable obstacles and stops short of them.
