@@ -74,7 +74,7 @@ return function(context)
     end
 
     local function apply()
-        if context.FreeCamActive then
+        if context.FreeCamActive or context.FlyActive then
             resetInput()
             dash = nil
         end
@@ -98,7 +98,7 @@ return function(context)
     end
 
     local function startDash()
-        if destroyed or context.FreeCamActive or isTypingOrBinding() or not humanoid or humanoid.Health <= 0
+        if destroyed or context.FreeCamActive or context.FlyActive or isTypingOrBinding() or not humanoid or humanoid.Health <= 0
             or humanoid.Sit or os.clock() - lastDash < 0.5 then
             return
         end
@@ -123,7 +123,7 @@ return function(context)
     controls.Dash:SetCallback(startDash)
     controls.DashKey:SetCallback(startDash)
     controls.SprintKey:SetCallback(function(keybind)
-        if context.FreeCamActive or isTypingOrBinding() or not controls.Sprint:GetValue() then
+        if context.FreeCamActive or context.FlyActive or isTypingOrBinding() or not controls.Sprint:GetValue() then
             return
         end
         if controls.SprintMode:GetValue() == "Toggle" then
@@ -160,7 +160,7 @@ return function(context)
         resetInput()
     end)
     connect(Input.JumpRequest, function()
-        if context.FreeCamActive or not controls.InfiniteJump:GetValue() or isTypingOrBinding()
+        if context.FreeCamActive or context.FlyActive or not controls.InfiniteJump:GetValue() or isTypingOrBinding()
             or not humanoid or humanoid.Health <= 0 or humanoid.Sit then
             return
         end

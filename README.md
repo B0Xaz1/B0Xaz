@@ -12,6 +12,7 @@ src/
     Movement.lua         Movement behavior, input, respawns, and cleanup
     FreeCam.lua          Free camera, input capture, and camera restoration
     Float.lua            Vertical height hold and Q/E controls
+    Fly.lua              Upright flight, velocity, and input lifecycle
   Tabs/
     Movement.lua         Movement sections and controls
     Combat.lua           Combat sections and controls
@@ -63,9 +64,17 @@ empty for now. Right Shift toggles menu visibility.
 - Float uses a vertical-only AlignPosition to hold the activation height while
   leaving horizontal movement free. Q descends and E ascends at 20 studs/second;
   releasing the keys holds the new height. Root-volume sweeps check vertical
-  obstacles. It pauses for Free Cam, seated/dead/anchored characters, and rebuilds
+  obstacles. It pauses for Free Cam or Fly, seated/dead/anchored characters, and rebuilds
   on respawn if still enabled. Disable/unload removes its constraints.
-- Wall Walk and Fly remain UI-only.
+- Fly uses a default-on enable switch and rebindable F key to enter/exit flight.
+  Normal Roblox walking controls move horizontally relative to the camera; Q/E
+  (or Ctrl/Space) moves down/up. The avatar stays upright and hovers when idle.
+  Fly Speed applies live; diagonal input is normalized, and collisions stay enabled.
+  Float pauses while flying; sprint, dash, and infinite jump are suppressed.
+  Disabling, death/respawn, focus loss, unload, or entering Free Cam stops flight,
+  removes the constraints, and restores PlatformStand/AutoRotate. Reentry requires
+  pressing the flight key again, not merely leaving Free Cam.
+- Wall Walk remains UI-only.
 
 These are client-side controls; server-enforced movement rules may override them.
 
@@ -96,3 +105,10 @@ floors/ceilings, chat/focus loss, Free Cam transitions, respawn, and disable/unl
 Mock tests: `lua tests/Float.spec.lua` and `lua tests/FreeCam.spec.lua` cover
 constraint/input lifecycle and mouse-unlock regressions; actual physics and camera
 script interactions still need Roblox testing.
+
+Fly test: verify the enable switch gates F and rebind the key. Enter/exit on the
+ground and in the air. Test WASD, Q/E, Ctrl/Space, idle hover, diagonal speed, live
+speed adjustment, and walls. Verify Float/Free Cam transitions, chat, focus loss,
+respawn, and unload leave no flight constraints or stuck character state.
+`lua tests/Fly.spec.lua` checks lifecycle and movement-vector calculations in mocks;
+actual Humanoid control behavior and collisions still require Roblox testing.

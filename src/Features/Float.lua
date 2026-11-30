@@ -67,7 +67,7 @@ return function(context)
         local character = player.Character
         local human = character and character:FindFirstChildOfClass("Humanoid")
         local nextRoot = human and human.RootPart
-        if not controls.Float:GetValue() or context.FreeCamActive or not human
+        if not controls.Float:GetValue() or context.FreeCamActive or context.FlyActive or not human
             or human.Health <= 0 or human.Sit or not nextRoot or nextRoot.Anchored then
             if root then stop() end
             return

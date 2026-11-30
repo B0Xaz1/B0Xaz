@@ -1,0 +1,110 @@
+-- Mock Fly lifecycle and movement-vector tests; not a Roblox physics test.
+local function signal()
+    local self = { entries = {} }
+    function self:Connect(fn)
+        local entry = { fn = fn, live = true }
+        table.insert(self.entries, entry)
+        return { Disconnect = function() entry.live = false end }
+    end
+    function self:Fire(...)
+        for _, entry in ipairs(self.entries) do if entry.live then entry.fn(...) end end
+    end
+    return self
+end
+local vector = {}
+vector.__index = function(self, key)
+    local m = math.sqrt(self.X^2 + self.Y^2 + self.Z^2)
+    if key == "Magnitude" then return m end
+    if key == "Unit" then return Vector3.new(self.X/m, self.Y/m, self.Z/m) end
+end
+vector.__mul = function(v, scale) return Vector3.new(v.X*scale, v.Y*scale, v.Z*scale) end
+Vector3 = { new = function(x, y, z) return setmetatable({ X=x, Y=y, Z=z }, vector) end }
+Vector3.zero = Vector3.new(0, 0, 0)
+CFrame = { lookAt = function(_, direction) return direction end }
+math.clamp = function(v, lo, hi) return math.max(lo, math.min(hi, v)) end
+Enum = {
+    KeyCode = { Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" }, UserInputState = { Begin = "Begin", End = "End", Change = "Change" },
+    ContextActionResult = { Sink = "Sink" }, ContextActionPriority = { High = { Value = 3000 } },
+    PositionAlignmentMode = { OneAttachment = 1 }, ForceLimitMode = { PerAxis = 1 },
+    ActuatorRelativeTo = { World = 1 }, RaycastFilterType = { Exclude = 1 },
+}
+RaycastParams = { new = function() return {} end }
+local instances = {}
+Instance = { new = function(class)
+    local obj = { ClassName = class, Destroy = function(self) self.Parent = nil end }
+    table.insert(instances, obj)
+    return obj
+end }
+
+Enum.VelocityConstraintMode = { Vector = 1 }
+Enum.OrientationAlignmentMode = { OneAttachment = 1 }
+Enum.HumanoidStateType = { GettingUp = 1 }
+local pre = signal()
+local input = { WindowFocusReleased = signal(), TextBoxFocused = signal(), GetFocusedTextBox = function() return nil end }
+local root = { Parent = true, CFrame = { LookVector = Vector3.new(0,0,-1) } }
+local human = { Parent = true, RootPart = root, Health = 100, Sit = false, PlatformStand = false, AutoRotate = true, MoveDirection = Vector3.zero, ChangeState = function() end }
+local player = { Character = { FindFirstChildOfClass = function() return human end }, CharacterRemoving = signal() }
+local action, cleanup
+local services = {
+    Players = { LocalPlayer = player }, UserInputService = input, RunService = { PreSimulation = pre },
+    ContextActionService = {
+        BindActionAtPriority = function(_, _, fn) action = fn end,
+        UnbindAction = function() action = nil end,
+    },
+}
+game = { GetService = function(_, name) return services[name] end }
+local function control(value)
+    return { value = value, GetValue = function(self) return self.value end, SetCallback = function(self, fn) self.callback = fn end }
+end
+local controls = { Fly = control(false), FlyKey = control("F"), FlySpeed = control(50) }
+local context = { Controls = { Movement = controls }, UI = { OnDestroy = function(_, fn) cleanup = fn end } }
+assert(loadfile("src/Features/Fly.lua"))()(context)
+controls.FlyKey.callback()
+assert(not context.FlyActive and #instances == 0)
+controls.Fly.value = true
+controls.Fly.callback(true)
+assert(not context.FlyActive, "enable alone does not fly")
+controls.FlyKey.callback()
+assert(context.FlyActive and human.PlatformStand and not human.AutoRotate)
+local velocity = instances[2]
+assert(velocity.VectorVelocity.Magnitude == 0, "idle hovers")
+human.MoveDirection = Vector3.new(1, 0, 0)
+pre:Fire()
+assert(velocity.VectorVelocity.X == 50)
+action(nil, "Begin", { KeyCode = "E" })
+pre:Fire()
+assert(velocity.VectorVelocity.Y > 0 and math.abs(velocity.VectorVelocity.Magnitude - 50) < 0.001)
+controls.FlySpeed.value = 100
+pre:Fire()
+assert(math.abs(velocity.VectorVelocity.Magnitude - 100) < 0.001, "speed updates live")
+action(nil, "End", { KeyCode = "E" })
+pre:Fire()
+assert(velocity.VectorVelocity.Y == 0)
+controls.FlyKey.callback()
+assert(not context.FlyActive and controls.Fly.value and not velocity.Parent)
+assert(not human.PlatformStand and human.AutoRotate and not action)
+controls.FlyKey.callback()
+context.FreeCamActive = true
+pre:Fire()
+assert(not context.FlyActive, "free cam stops fly")
+context.FreeCamActive = false
+pre:Fire()
+assert(not context.FlyActive, "flight requires explicit reentry")
+controls.FlyKey.callback()
+controls.Fly.value = false
+controls.Fly.callback(false)
+assert(not context.FlyActive)
+controls.Fly.value = true
+controls.FlyKey.callback()
+player.CharacterRemoving:Fire()
+assert(not context.FlyActive and not human.PlatformStand)
+controls.FlyKey.callback()
+input.WindowFocusReleased:Fire()
+assert(not context.FlyActive)
+controls.FlyKey.callback()
+cleanup()
+assert(not context.FlyActive and not action and not human.PlatformStand and human.AutoRotate)
+local count = #instances
+pre:Fire()
+assert(#instances == count)
+print("PASS: fly enable gate, key toggling, movement, speed, vertical input, free cam, respawn, and cleanup")

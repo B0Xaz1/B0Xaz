@@ -22,6 +22,7 @@ local createWindow = loadModule("src/Window.lua")
 local setupMovement = loadModule("src/Features/Movement.lua")
 local setupFreeCam = loadModule("src/Features/FreeCam.lua")
 local setupFloat = loadModule("src/Features/Float.lua")
+local setupFly = loadModule("src/Features/Fly.lua")
 local tabBuilders = {
     loadModule("src/Tabs/Movement.lua"),
     loadModule("src/Tabs/Combat.lua"),
@@ -43,5 +44,6 @@ end
 setupMovement(context)
 setupFreeCam(context)
 setupFloat(context)
+setupFly(context)
 
 return context

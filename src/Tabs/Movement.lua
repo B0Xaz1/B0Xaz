@@ -92,7 +92,16 @@ return function(context)
     })
     controls.Fly = air:AddToggle({
         Name = "Fly",
-        Default = false,
+        Default = true,
+    })
+
+    controls.FlyKey = air:AddKeybind({
+        Name = "Fly Key",
+        Default = Enum.KeyCode.F,
+    })
+    air:AddLabel({
+        Text = "Assigned key: enter/exit flight. Move normally; Q/E: down/up.",
+        Style = "Dim",
     })
 
     controls.FlySpeed = air:AddSlider({
