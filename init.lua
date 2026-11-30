@@ -21,6 +21,7 @@ local B0XazUI = loadstring(game:HttpGet(
 local createWindow = loadModule("src/Window.lua")
 local setupMovement = loadModule("src/Features/Movement.lua")
 local setupFreeCam = loadModule("src/Features/FreeCam.lua")
+local setupFloat = loadModule("src/Features/Float.lua")
 local tabBuilders = {
     loadModule("src/Tabs/Movement.lua"),
     loadModule("src/Tabs/Combat.lua"),
@@ -41,5 +42,6 @@ end
 
 setupMovement(context)
 setupFreeCam(context)
+setupFloat(context)
 
 return context

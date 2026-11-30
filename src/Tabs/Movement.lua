@@ -87,7 +87,7 @@ return function(context)
         Default = false,
     })
     air:AddLabel({
-        Text = "Float: Q down / E up (planned)",
+        Text = "Float: Q down / E up. Release to hold height.",
         Style = "Dim",
     })
     controls.Fly = air:AddToggle({

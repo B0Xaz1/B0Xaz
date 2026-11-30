@@ -1,5 +1,5 @@
 -- Independent camera controller. The UI switch enables the key; it does not
--- enter free cam by itself. All camera/input changes are restored on exit.
+-- enter free cam by itself. Exit restores the camera and explicitly frees the mouse.
 return function(context)
     local Input = game:GetService("UserInputService")
     local Actions = game:GetService("ContextActionService")
@@ -13,9 +13,30 @@ return function(context)
     local destroyed = false
     local camera, saved, position, pitch, yaw, character
     local looking = false
+    local releasePending = false
     local down = {}
     local actionName = "B0Xaz_FreeCamMovement"
     local renderName = "B0Xaz_FreeCamCamera"
+    local releaseName = "B0Xaz_FreeCamMouseRelease"
+
+    local function unlockMouse()
+        Input.MouseBehavior = Enum.MouseBehavior.Default
+        Input.MouseIconEnabled = true
+        RunService:UnbindFromRenderStep(releaseName)
+        -- Run after the default camera so a late camera update cannot leave
+        -- the free-cam mouse lock behind. This is bounded, not a permanent override.
+        local frames = 0
+        RunService:BindToRenderStep(releaseName, Enum.RenderPriority.Last.Value + 1, function()
+            if active then
+                RunService:UnbindFromRenderStep(releaseName)
+                return
+            end
+            Input.MouseBehavior = Enum.MouseBehavior.Default
+            Input.MouseIconEnabled = true
+            frames = frames + 1
+            if frames >= 3 then RunService:UnbindFromRenderStep(releaseName) end
+        end)
+    end
     local keys = {
         Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D,
         Enum.KeyCode.Q, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.LeftControl,
@@ -36,8 +57,8 @@ return function(context)
     local function stopLooking()
         looking = false
         if saved then
-            Input.MouseBehavior = saved.MouseBehavior
-            Input.MouseIconEnabled = saved.MouseIconEnabled
+            Input.MouseBehavior = Enum.MouseBehavior.Default
+            Input.MouseIconEnabled = true
         end
     end
 
@@ -48,6 +69,7 @@ return function(context)
         RunService:UnbindFromRenderStep(renderName)
         Actions:UnbindAction(actionName)
         down = {}
+        releasePending = looking
         stopLooking()
         if camera and saved then
             camera.CFrame = saved.CFrame
@@ -64,6 +86,7 @@ return function(context)
             camera.CameraType = saved.Type
         end
         camera, saved = nil, nil
+        unlockMouse()
     end
 
     local function start()
@@ -71,6 +94,8 @@ return function(context)
         camera = Workspace.CurrentCamera
         character = player.Character
         if not camera then return end
+        RunService:UnbindFromRenderStep(releaseName)
+        releasePending = false
         saved = {
             Type = camera.CameraType, Subject = camera.CameraSubject,
             CFrame = camera.CFrame, Focus = camera.Focus,
@@ -141,8 +166,12 @@ return function(context)
         end
     end)
     connect(Input.InputEnded, function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton2 and active then
-            stopLooking()
+        if input.UserInputType == Enum.UserInputType.MouseButton2 then
+            if active then stopLooking() end
+            if releasePending then
+                releasePending = false
+                unlockMouse()
+            end
         end
     end)
     connect(Input.InputChanged, function(input)

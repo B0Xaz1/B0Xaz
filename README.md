@@ -11,6 +11,7 @@ src/
   Features/
     Movement.lua         Movement behavior, input, respawns, and cleanup
     FreeCam.lua          Free camera, input capture, and camera restoration
+    Float.lua            Vertical height hold and Q/E controls
   Tabs/
     Movement.lua         Movement sections and controls
     Combat.lua           Combat sections and controls
@@ -55,9 +56,16 @@ empty for now. Right Shift toggles menu visibility.
   WASD moves, Q/E (or Ctrl/Space) moves down/up, and holding right mouse looks
   around. The speed slider updates live. Avatar movement input, sprint, dash, and
   infinite jump are suppressed during free cam; the avatar is not anchored.
-  Exiting restores the saved camera and mouse state. Death, respawn, camera
+  Exiting restores the saved camera and explicitly unlocks/shows the mouse.
+  A three-frame post-camera release pass handles late mouse-lock updates, and
+  releasing RMB after exit repeats that pass. Death, respawn, camera
   replacement, focus loss, and menu unload also exit free cam.
-- Wall Walk, Float, and Fly remain UI-only.
+- Float uses a vertical-only AlignPosition to hold the activation height while
+  leaving horizontal movement free. Q descends and E ascends at 20 studs/second;
+  releasing the keys holds the new height. Root-volume sweeps check vertical
+  obstacles. It pauses for Free Cam, seated/dead/anchored characters, and rebuilds
+  on respawn if still enabled. Disable/unload removes its constraints.
+- Wall Walk and Fly remain UI-only.
 
 These are client-side controls; server-enforced movement rules may override them.
 
@@ -82,3 +90,9 @@ sprint modes, respawns, and cleanup, not Roblox physics.
 Free Cam test: verify F6 does nothing when disabled; enable and enter, move/look,
 adjust speed, and press F6 again. Repeat with a rebound key. Check disabling while
 active, typing/chat, focus loss, respawn, and unload restore camera/mouse behavior.
+
+Float test: enable while falling, walk horizontally, hold/release Q/E, and check
+floors/ceilings, chat/focus loss, Free Cam transitions, respawn, and disable/unload.
+Mock tests: `lua tests/Float.spec.lua` and `lua tests/FreeCam.spec.lua` cover
+constraint/input lifecycle and mouse-unlock regressions; actual physics and camera
+script interactions still need Roblox testing.
