@@ -35,6 +35,10 @@ return function(context)
         Name = "Sprint",
         Default = false,
     })
+    controls.AutoSprint = sprint:AddToggle({
+        Name = "Auto Sprint",
+        Default = false,
+    })
     controls.SprintSpeed = sprint:AddSlider({
         Name = "Sprint Speed",
         Min = 1,
@@ -51,6 +55,12 @@ return function(context)
     controls.SprintKey = sprint:AddKeybind({
         Name = "Sprint Key",
         Default = Enum.KeyCode.LeftShift,
+    })
+
+    local traversal = tab:AddSection("Traversal", { Column = 1 })
+    controls.WallWalk = traversal:AddToggle({
+        Name = "Wall Walk",
+        Default = false,
     })
 
     local air = tab:AddSection("Air Movement", { Column = 2 })
