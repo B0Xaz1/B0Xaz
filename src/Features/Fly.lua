@@ -5,13 +5,14 @@ return function(context)
     local Input = game:GetService("UserInputService")
     local Actions = game:GetService("ContextActionService")
     local RunService = game:GetService("RunService")
+    local Workspace = game:GetService("Workspace")
     local player = Players.LocalPlayer
     local controls = context.Controls.Movement
     local actionName = "B0Xaz_FlyVertical"
     local connections = {}
     local requested = false
     local destroyed = false
-    local human, root, attachment, velocity, orientation, saved
+    local human, root, attachment, velocity, orientation, hover, saved
     local verticalKeys = {}
 
     local function blocked()
@@ -27,6 +28,7 @@ return function(context)
         verticalKeys = {}
         if velocity then velocity:Destroy() end
         if orientation then orientation:Destroy() end
+        if hover then hover:Destroy() end
         if attachment then attachment:Destroy() end
         if root and root.Parent then
             root.AssemblyLinearVelocity = Vector3.zero
@@ -39,7 +41,7 @@ return function(context)
                 human:ChangeState(Enum.HumanoidStateType.GettingUp)
             end
         end
-        human, root, attachment, velocity, orientation, saved = nil, nil, nil, nil, nil, nil
+        human, root, attachment, velocity, orientation, hover, saved = nil, nil, nil, nil, nil, nil, nil
         context.FlyActive = false
     end
 
@@ -63,6 +65,7 @@ return function(context)
         velocity.Attachment0 = attachment
         velocity.RelativeTo = Enum.ActuatorRelativeTo.World
         velocity.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+        velocity.MaxForce = math.huge
         velocity.ForceLimitsEnabled = false
         velocity.VectorVelocity = Vector3.zero
         velocity.Parent = root
@@ -77,6 +80,17 @@ return function(context)
         if flat.Magnitude < 0.001 then flat = Vector3.new(0, 0, -1) end
         orientation.CFrame = CFrame.lookAt(Vector3.zero, flat.Unit)
         orientation.Parent = root
+        hover = Instance.new("AlignPosition")
+        hover.Name = "B0XazFlyHover"
+        hover.Mode = Enum.PositionAlignmentMode.OneAttachment
+        hover.Attachment0 = attachment
+        hover.ApplyAtCenterOfMass = true
+        hover.MaxForce = math.huge
+        hover.MaxVelocity = math.huge
+        hover.Responsiveness = 60
+        hover.Position = root.Position
+        hover.Enabled = true
+        hover.Parent = root
         context.FlyActive = true
         Actions:BindActionAtPriority(actionName, function(_, state, input)
             if state == Enum.UserInputState.Change then return Enum.ContextActionResult.Sink end
@@ -104,7 +118,7 @@ return function(context)
             return
         end
         if human ~= nextHuman or root ~= nextRoot or not velocity or not velocity.Parent
-            or not orientation.Parent or not attachment.Parent then
+            or not orientation.Parent or not attachment.Parent or not hover or not hover.Parent then
             release()
             start(nextHuman, nextRoot)
         end
@@ -116,11 +130,37 @@ return function(context)
             verticalKeys = {}
             direction, vertical = Vector3.zero, 0
         end
-        -- Flatten walking direction: looking up/down does not tilt the avatar
-        -- or change altitude. Q/E exclusively controls vertical movement.
+        -- Recover forward/strafe intent from the normal camera-relative walking
+        -- direction, then apply forward intent along the camera's full 3D look.
         local desired = Vector3.new(direction.X, vertical, direction.Z)
+        local camera = Workspace.CurrentCamera
+        if camera then
+            local look = camera.CFrame.LookVector
+            local forward = Vector3.new(look.X, 0, look.Z)
+            if forward.Magnitude < 0.001 then
+                local _, yaw = camera.CFrame:ToOrientation()
+                forward = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
+            else
+                forward = forward.Unit
+            end
+            local right = Vector3.new(-forward.Z, 0, forward.X)
+            local f = direction.X * forward.X + direction.Z * forward.Z
+            local s = direction.X * right.X + direction.Z * right.Z
+            desired = Vector3.new(look.X * f + right.X * s,
+                look.Y * f + vertical, look.Z * f + right.Z * s)
+        end
         if desired.Magnitude > 1 then desired = desired.Unit end
         velocity.VectorVelocity = desired * controls.FlySpeed:GetValue()
+        local idle = desired.Magnitude < 0.001
+        if idle then
+            if not hover.Enabled then hover.Position = root.Position end
+            -- A position target prevents accumulated downward drift while idle.
+            hover.Enabled = true
+            root.AssemblyLinearVelocity = Vector3.zero
+            root.AssemblyAngularVelocity = Vector3.zero
+        else
+            hover.Enabled = false
+        end
         local flat = Vector3.new(direction.X, 0, direction.Z)
         if flat.Magnitude > 0.001 then
             orientation.CFrame = CFrame.lookAt(Vector3.zero, flat.Unit)

@@ -41,11 +41,13 @@ Enum.OrientationAlignmentMode = { OneAttachment = 1 }
 Enum.HumanoidStateType = { GettingUp = 1 }
 local pre = signal()
 local input = { WindowFocusReleased = signal(), TextBoxFocused = signal(), GetFocusedTextBox = function() return nil end }
-local root = { Parent = true, CFrame = { LookVector = Vector3.new(0,0,-1) } }
+local root = { Parent = true, Position = Vector3.new(0, 50, 0), CFrame = { LookVector = Vector3.new(0,0,-1) } }
 local human = { Parent = true, RootPart = root, Health = 100, Sit = false, PlatformStand = false, AutoRotate = true, MoveDirection = Vector3.zero, ChangeState = function() end }
 local player = { Character = { FindFirstChildOfClass = function() return human end }, CharacterRemoving = signal() }
 local action, cleanup
+local camera = { CFrame = { LookVector = Vector3.new(0,0,-1), ToOrientation = function() return 0,0,0 end } }
 local services = {
+    Workspace = { CurrentCamera = camera },
     Players = { LocalPlayer = player }, UserInputService = input, RunService = { PreSimulation = pre },
     ContextActionService = {
         BindActionAtPriority = function(_, _, fn) action = fn end,
@@ -80,8 +82,36 @@ assert(math.abs(velocity.VectorVelocity.Magnitude - 100) < 0.001, "speed updates
 action(nil, "End", { KeyCode = "E" })
 pre:Fire()
 assert(velocity.VectorVelocity.Y == 0)
+-- Forward movement follows camera pitch; pure looking while idle does not move.
+human.MoveDirection = Vector3.new(0, 0, -1)
+camera.CFrame.LookVector = Vector3.new(0, 0.6, -0.8)
+pre:Fire()
+assert(velocity.VectorVelocity.Y > 0, "look up + forward ascends")
+camera.CFrame.LookVector = Vector3.new(0, -0.6, -0.8)
+pre:Fire()
+assert(velocity.VectorVelocity.Y < 0, "look down + forward descends")
+human.MoveDirection = Vector3.new(0, 0, 1)
+pre:Fire()
+assert(velocity.VectorVelocity.Y > 0, "backward reverses pitched movement")
+camera.CFrame.LookVector = Vector3.new(0, 1, 0)
+human.MoveDirection = Vector3.new(0, 0, -1)
+pre:Fire()
+assert(velocity.VectorVelocity.Y > 0, "vertical camera angle has stable fallback")
+human.MoveDirection = Vector3.zero
+root.Position = Vector3.new(2, 80, 4)
+root.AssemblyLinearVelocity = Vector3.new(0, -20, 0)
+pre:Fire()
+local hover = instances[4]
+assert(hover.Enabled and hover.Position.Y == 80, "idle holds current position")
+assert(velocity.VectorVelocity.Magnitude == 0 and root.AssemblyLinearVelocity.Y == 0)
+root.Position = Vector3.new(2, 79.9, 4)
+pre:Fire()
+assert(hover.Position.Y == 80, "hover target does not drift with avatar")
+human.MoveDirection = Vector3.new(1, 0, 0)
+pre:Fire()
+assert(not hover.Enabled, "movement releases position hold")
 controls.FlyKey.callback()
-assert(not context.FlyActive and controls.Fly.value and not velocity.Parent)
+assert(not context.FlyActive and not hover.Parent and controls.Fly.value and not velocity.Parent)
 assert(not human.PlatformStand and human.AutoRotate and not action)
 controls.FlyKey.callback()
 context.FreeCamActive = true

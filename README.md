@@ -67,8 +67,10 @@ empty for now. Right Shift toggles menu visibility.
   obstacles. It pauses for Free Cam or Fly, seated/dead/anchored characters, and rebuilds
   on respawn if still enabled. Disable/unload removes its constraints.
 - Fly uses a default-on enable switch and rebindable F key to enter/exit flight.
-  Normal Roblox walking controls move horizontally relative to the camera; Q/E
-  (or Ctrl/Space) moves down/up. The avatar stays upright and hovers when idle.
+  Forward/backward movement follows the camera look direction, including pitch:
+  look up/down while moving to ascend/descend. Strafing stays horizontal; Q/E
+  (or Ctrl/Space) also moves down/up. The avatar stays upright. Releasing movement
+  engages a position hold at the stopping point, rather than allowing idle falls.
   Fly Speed applies live; diagonal input is normalized, and collisions stay enabled.
   Float pauses while flying; sprint, dash, and infinite jump are suppressed.
   Disabling, death/respawn, focus loss, unload, or entering Free Cam stops flight,

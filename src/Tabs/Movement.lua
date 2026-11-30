@@ -100,7 +100,7 @@ return function(context)
         Default = Enum.KeyCode.F,
     })
     air:AddLabel({
-        Text = "Assigned key: enter/exit flight. Move normally; Q/E: down/up.",
+        Text = "Assigned key: enter/exit. Fly toward your look direction; Q/E: down/up.",
         Style = "Dim",
     })
 
