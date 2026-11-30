@@ -30,6 +30,34 @@ return function(context)
         Step = 0.1,
     })
 
+    controls.DashDistance = movement:AddSlider({
+        Name = "Dash Distance",
+        Min = 1,
+        Max = 200,
+        Default = 20,
+        Step = 1,
+    })
+
+    controls.DashKey = movement:AddKeybind({
+        Name = "Dash Key",
+        Default = Enum.KeyCode.X,
+    })
+    controls.Dash = movement:AddButton({
+        Name = "Dash",
+        Callback = function()
+            context.UI:Notify({
+                Title = "Dash",
+                Content = "UI preview only — movement is not connected yet.",
+                Duration = 3,
+                Type = "Info",
+            })
+        end,
+    })
+    movement:AddLabel({
+        Text = "UI only: movement effects are not connected yet.",
+        Style = "Dim",
+    })
+
     local sprint = tab:AddSection("Sprint", { Column = 1 })
     controls.Sprint = sprint:AddToggle({
         Name = "Sprint",
@@ -57,13 +85,11 @@ return function(context)
         Default = Enum.KeyCode.LeftShift,
     })
 
-    local traversal = tab:AddSection("Traversal", { Column = 1 })
-    controls.WallWalk = traversal:AddToggle({
+    local air = tab:AddSection("Air Movement", { Column = 2 })
+    controls.WallWalk = air:AddToggle({
         Name = "Wall Walk",
         Default = false,
     })
-
-    local air = tab:AddSection("Air Movement", { Column = 2 })
     controls.InfiniteJump = air:AddToggle({
         Name = "Infinite Jump",
         Default = false,
@@ -101,35 +127,6 @@ return function(context)
         Max = 300,
         Default = 50,
         Step = 1,
-    })
-
-    local dash = tab:AddSection("Dash", { Column = 2 })
-    controls.DashDistance = dash:AddSlider({
-        Name = "Dash Distance",
-        Min = 1,
-        Max = 200,
-        Default = 20,
-        Step = 1,
-    })
-
-    controls.DashKey = dash:AddKeybind({
-        Name = "Dash Key",
-        Default = Enum.KeyCode.X,
-    })
-    controls.Dash = dash:AddButton({
-        Name = "Dash",
-        Callback = function()
-            context.UI:Notify({
-                Title = "Dash",
-                Content = "UI preview only — movement is not connected yet.",
-                Duration = 3,
-                Type = "Info",
-            })
-        end,
-    })
-    dash:AddLabel({
-        Text = "UI only: movement effects are not connected yet.",
-        Style = "Dim",
     })
 
     return tab
