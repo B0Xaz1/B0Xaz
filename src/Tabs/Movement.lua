@@ -35,6 +35,14 @@ return function(context)
         Name = "Sprint",
         Default = false,
     })
+    controls.SprintSpeed = sprint:AddSlider({
+        Name = "Sprint Speed",
+        Min = 1,
+        Max = 200,
+        Default = 16,
+        Step = 1,
+    })
+
     controls.SprintMode = sprint:AddDropdown({
         Name = "Activation Mode",
         Options = { "Toggle", "Hold" },
@@ -63,13 +71,37 @@ return function(context)
         Default = false,
     })
 
+    controls.FlySpeed = air:AddSlider({
+        Name = "Fly Speed",
+        Min = 1,
+        Max = 300,
+        Default = 50,
+        Step = 1,
+    })
+
     local camera = tab:AddSection("Camera", { Column = 2 })
     controls.FreeCam = camera:AddToggle({
         Name = "Free Cam",
         Default = false,
     })
 
+    controls.FreeCamSpeed = camera:AddSlider({
+        Name = "Free Cam Speed",
+        Min = 1,
+        Max = 300,
+        Default = 50,
+        Step = 1,
+    })
+
     local dash = tab:AddSection("Dash", { Column = 2 })
+    controls.DashDistance = dash:AddSlider({
+        Name = "Dash Distance",
+        Min = 1,
+        Max = 200,
+        Default = 20,
+        Step = 1,
+    })
+
     controls.DashKey = dash:AddKeybind({
         Name = "Dash Key",
         Default = Enum.KeyCode.X,
