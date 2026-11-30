@@ -49,7 +49,7 @@ game = { GetService = function(_, name) return services[name] end }
 local controls = {}
 for name, value in pairs({
     WalkSpeed = 16, JumpPower = 50, Gravity = 196.2, Sprint = false,
-    AutoSprint = false, SprintSpeed = 16, SprintMode = "Hold",
+    SprintSpeed = 16, SprintMode = "Hold",
     SprintKey = "Shift", InfiniteJump = false, DashDistance = 20,
     Dash = false, DashKey = "X",
 }) do controls[name] = control(value) end
@@ -66,13 +66,8 @@ controls.Sprint:Set(true)
 assert(human.WalkSpeed == 30, "enabled alone does not sprint")
 controls.SprintKey.callback(controls.SprintKey)
 assert(human.WalkSpeed == 46, "hold activates enabled sprint")
-controls.AutoSprint:Set(true)
-human.MoveDirection.Magnitude = 1
-heartbeat:Fire(0.016)
-assert(human.WalkSpeed == 46, "sprint must not stack")
 controls.Sprint:Set(false)
-assert(human.WalkSpeed == 30, "master switch also gates auto sprint")
-controls.AutoSprint:Set(false)
+assert(human.WalkSpeed == 30, "master switch stops held sprint")
 controls.SprintKey.callback(controls.SprintKey)
 assert(human.WalkSpeed == 30, "disabled sprint ignores key")
 controls.Sprint:Set(true)
@@ -96,4 +91,4 @@ assert(world.Gravity == 150)
 controls.WalkSpeed.value = 100
 heartbeat:Fire(0.016)
 assert(human.WalkSpeed == 20, "cleanup disconnects heartbeat")
-print("PASS: defaults, sliders, sprint modes, no stacking, respawn, and cleanup")
+print("PASS: defaults, sliders, sprint modes, respawn, and cleanup")

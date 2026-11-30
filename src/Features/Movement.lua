@@ -67,9 +67,6 @@ return function(context)
         if not controls.Sprint:GetValue() then
             return false
         end
-        if controls.AutoSprint:GetValue() and humanoid.MoveDirection.Magnitude > 0 then
-            return true
-        end
         if controls.SprintMode:GetValue() == "Hold" then
             return held
         end
@@ -77,6 +74,10 @@ return function(context)
     end
 
     local function apply()
+        if context.FreeCamActive then
+            resetInput()
+            dash = nil
+        end
         Workspace.Gravity = controls.Gravity:GetValue()
         if not humanoid or humanoid.Health <= 0 then
             return
@@ -97,7 +98,7 @@ return function(context)
     end
 
     local function startDash()
-        if destroyed or isTypingOrBinding() or not humanoid or humanoid.Health <= 0
+        if destroyed or context.FreeCamActive or isTypingOrBinding() or not humanoid or humanoid.Health <= 0
             or humanoid.Sit or os.clock() - lastDash < 0.5 then
             return
         end
@@ -122,7 +123,7 @@ return function(context)
     controls.Dash:SetCallback(startDash)
     controls.DashKey:SetCallback(startDash)
     controls.SprintKey:SetCallback(function(keybind)
-        if isTypingOrBinding() or not controls.Sprint:GetValue() then
+        if context.FreeCamActive or isTypingOrBinding() or not controls.Sprint:GetValue() then
             return
         end
         if controls.SprintMode:GetValue() == "Toggle" then
@@ -137,7 +138,7 @@ return function(context)
         resetInput()
         apply()
     end)
-    for _, name in ipairs({ "WalkSpeed", "JumpPower", "Gravity", "SprintSpeed", "AutoSprint" }) do
+    for _, name in ipairs({ "WalkSpeed", "JumpPower", "Gravity", "SprintSpeed" }) do
         controls[name]:SetCallback(apply)
     end
 
@@ -159,7 +160,7 @@ return function(context)
         resetInput()
     end)
     connect(Input.JumpRequest, function()
-        if not controls.InfiniteJump:GetValue() or isTypingOrBinding()
+        if context.FreeCamActive or not controls.InfiniteJump:GetValue() or isTypingOrBinding()
             or not humanoid or humanoid.Health <= 0 or humanoid.Sit then
             return
         end

@@ -55,10 +55,6 @@ return function(context)
         Name = "Sprint",
         Default = true,
     })
-    controls.AutoSprint = sprint:AddToggle({
-        Name = "Auto Sprint",
-        Default = false,
-    })
     controls.SprintSpeed = sprint:AddSlider({
         Name = "Sprint Speed (+WalkSpeed)",
         Min = 1,
@@ -110,7 +106,16 @@ return function(context)
     local camera = tab:AddSection("Camera", { Column = 2 })
     controls.FreeCam = camera:AddToggle({
         Name = "Free Cam",
-        Default = false,
+        Default = true,
+    })
+
+    controls.FreeCamKey = camera:AddKeybind({
+        Name = "Free Cam Key",
+        Default = Enum.KeyCode.F6,
+    })
+    camera:AddLabel({
+        Text = "Assigned key: enter/exit. WASD: move. Q/E: down/up. Hold RMB: look.",
+        Style = "Dim",
     })
 
     controls.FreeCamSpeed = camera:AddSlider({

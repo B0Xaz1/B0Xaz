@@ -10,6 +10,7 @@ src/
   Window.lua             Window title, size, and visibility key
   Features/
     Movement.lua         Movement behavior, input, respawns, and cleanup
+    FreeCam.lua          Free camera, input capture, and camera restoration
   Tabs/
     Movement.lua         Movement sections and controls
     Combat.lua           Combat sections and controls
@@ -44,15 +45,19 @@ empty for now. Right Shift toggles menu visibility.
   toggles sprint internally or activates it while held, depending on Activation
   Mode. Key presses never change the checkbox; switching it off disables sprint
   and clears the active key state.
-- Auto Sprint activates the boost while moving, without holding a key. It does not
-  stack another boost on top of manual sprint. The Sprint enable switch also gates
-  Auto Sprint.
 - Infinite Jump uses jump requests, including while airborne.
 - Dash moves forward over approximately 0.15 seconds, with a 0.5-second cooldown.
   It sweeps the root part volume for collidable obstacles and stops short of them.
 - Respawns reattach automatically. Destroying/reloading the menu disconnects the
   backend and restores the captured Humanoid settings and original gravity.
-- Wall Walk, Float, Fly, and Free Cam remain UI-only.
+- Free Cam has a default-on enable switch. F6 (rebindable) enters/exits without
+  changing that switch. Turning the switch off immediately exits and disables it.
+  WASD moves, Q/E (or Ctrl/Space) moves down/up, and holding right mouse looks
+  around. The speed slider updates live. Avatar movement input, sprint, dash, and
+  infinite jump are suppressed during free cam; the avatar is not anchored.
+  Exiting restores the saved camera and mouse state. Death, respawn, camera
+  replacement, focus loss, and menu unload also exit free cam.
+- Wall Walk, Float, and Fly remain UI-only.
 
 These are client-side controls; server-enforced movement rules may override them.
 
@@ -61,8 +66,8 @@ These are client-side controls; server-enforced movement rules may override them
 Runtime testing requires Roblox; syntax checks alone cannot validate physics.
 
 1. Adjust the three base sliders; verify speed, jump height, and falling behavior.
-2. Test sprint in Hold and Toggle modes, rebind its key, and test Auto Sprint.
-   Verify sprint adds only one boost, including when multiple modes are active.
+2. Test sprint in Hold and Toggle modes and rebind its key. Verify the enable
+   switch gates both modes.
 3. Type in chat and switch window focus while holding sprint; it should not stick.
 4. Enable Infinite Jump and request jumps while airborne; disable and retest.
 5. Dash using its button and rebound key. Check the distance slider, cooldown,
@@ -72,4 +77,8 @@ Runtime testing requires Roblox; syntax checks alone cannot validate physics.
 
 Mock lifecycle/state tests: run `lua tests/Movement.spec.lua` with Lua 5.3 (or a
 compatible interpreter such as Fengari). They cover defaults, slider callbacks,
-sprint modes, non-stacking boosts, respawns, and cleanup, not Roblox physics.
+sprint modes, respawns, and cleanup, not Roblox physics.
+
+Free Cam test: verify F6 does nothing when disabled; enable and enter, move/look,
+adjust speed, and press F6 again. Repeat with a rebound key. Check disabling while
+active, typing/chat, focus loss, respawn, and unload restore camera/mouse behavior.

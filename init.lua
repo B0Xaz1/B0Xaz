@@ -20,6 +20,7 @@ local B0XazUI = loadstring(game:HttpGet(
 -- Fetch menu modules before creating the UI.
 local createWindow = loadModule("src/Window.lua")
 local setupMovement = loadModule("src/Features/Movement.lua")
+local setupFreeCam = loadModule("src/Features/FreeCam.lua")
 local tabBuilders = {
     loadModule("src/Tabs/Movement.lua"),
     loadModule("src/Tabs/Combat.lua"),
@@ -39,5 +40,6 @@ for _, buildTab in ipairs(tabBuilders) do
 end
 
 setupMovement(context)
+setupFreeCam(context)
 
 return context
