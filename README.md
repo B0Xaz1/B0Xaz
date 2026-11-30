@@ -68,7 +68,9 @@ empty for now. Right Shift toggles menu visibility.
   on respawn if still enabled. Disable/unload removes its constraints.
 - Fly uses a default-on enable switch and rebindable F key to enter/exit flight.
   Forward/backward movement follows the camera look direction, including pitch:
-  look up/down while moving to ascend/descend. Strafing stays horizontal; Q/E
+  look up/down while holding W/S to ascend/descend. WASD is captured directly
+  during flight, without relying on Humanoid movement in PlatformStand.
+  Strafing stays horizontal; Q/E
   (or Ctrl/Space) also moves down/up. The avatar stays upright. Releasing movement
   engages a position hold at the stopping point, rather than allowing idle falls.
   Fly Speed applies live; diagonal input is normalized, and collisions stay enabled.

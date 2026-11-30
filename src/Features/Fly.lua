@@ -1,5 +1,5 @@
--- Upright, walking-style flight. Standard Roblox controls supply MoveDirection;
--- only vertical controls are intercepted. No camera detachment or noclip.
+-- Camera-relative flight with direct keyboard input. Humanoid.MoveDirection is
+-- only a fallback for non-keyboard controls, not the source of WASD intent.
 return function(context)
     local Players = game:GetService("Players")
     local Input = game:GetService("UserInputService")
@@ -13,7 +13,7 @@ return function(context)
     local requested = false
     local destroyed = false
     local human, root, attachment, velocity, orientation, hover, saved
-    local verticalKeys = {}
+    local flightKeys = {}
 
     local function blocked()
         if Input:GetFocusedTextBox() then return true end
@@ -25,7 +25,7 @@ return function(context)
 
     local function release()
         Actions:UnbindAction(actionName)
-        verticalKeys = {}
+        flightKeys = {}
         if velocity then velocity:Destroy() end
         if orientation then orientation:Destroy() end
         if hover then hover:Destroy() end
@@ -95,10 +95,11 @@ return function(context)
         Actions:BindActionAtPriority(actionName, function(_, state, input)
             if state == Enum.UserInputState.Change then return Enum.ContextActionResult.Sink end
             local pressed = state == Enum.UserInputState.Begin and not blocked()
-            verticalKeys[input.KeyCode] = pressed
+            flightKeys[input.KeyCode] = pressed
             return Enum.ContextActionResult.Sink
         end, false, Enum.ContextActionPriority.High.Value + 2,
-            Enum.KeyCode.Q, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.LeftControl)
+            Enum.KeyCode.Q, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.LeftControl,
+            Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D)
     end
 
     local function update()
@@ -123,15 +124,22 @@ return function(context)
             start(nextHuman, nextRoot)
         end
         local direction = human.MoveDirection
-        local up = verticalKeys[Enum.KeyCode.E] or verticalKeys[Enum.KeyCode.Space]
-        local down = verticalKeys[Enum.KeyCode.Q] or verticalKeys[Enum.KeyCode.LeftControl]
+        local function key(code) return flightKeys[code] and 1 or 0 end
+        local forwardInput = key(Enum.KeyCode.W) - key(Enum.KeyCode.S)
+        local strafeInput = key(Enum.KeyCode.D) - key(Enum.KeyCode.A)
+        local keyboardMoving = flightKeys[Enum.KeyCode.W] or flightKeys[Enum.KeyCode.S]
+            or flightKeys[Enum.KeyCode.A] or flightKeys[Enum.KeyCode.D]
+        local up = flightKeys[Enum.KeyCode.E] or flightKeys[Enum.KeyCode.Space]
+        local down = flightKeys[Enum.KeyCode.Q] or flightKeys[Enum.KeyCode.LeftControl]
         local vertical = (up and 1 or 0) - (down and 1 or 0)
         if blocked() then
-            verticalKeys = {}
+            flightKeys = {}
             direction, vertical = Vector3.zero, 0
+            forwardInput, strafeInput, keyboardMoving = 0, 0, false
         end
-        -- Recover forward/strafe intent from the normal camera-relative walking
-        -- direction, then apply forward intent along the camera's full 3D look.
+        -- WASD is captured directly while flying: PlatformStand can suppress or
+        -- distort Humanoid.MoveDirection. Keep its projection only as a fallback
+        -- for controller/touch movement when there is no keyboard movement.
         local desired = Vector3.new(direction.X, vertical, direction.Z)
         local camera = Workspace.CurrentCamera
         if camera then
@@ -144,14 +152,22 @@ return function(context)
                 forward = forward.Unit
             end
             local right = Vector3.new(-forward.Z, 0, forward.X)
-            local f = direction.X * forward.X + direction.Z * forward.Z
-            local s = direction.X * right.X + direction.Z * right.Z
+            local f, s = forwardInput, strafeInput
+            local inputType = Input:GetLastInputType()
+            local analogInput = inputType == Enum.UserInputType.Touch
+                or string.sub(inputType.Name, 1, 7) == "Gamepad"
+            if not keyboardMoving and analogInput then
+                f = direction.X * forward.X + direction.Z * forward.Z
+                s = direction.X * right.X + direction.Z * right.Z
+            end
             desired = Vector3.new(look.X * f + right.X * s,
                 look.Y * f + vertical, look.Z * f + right.Z * s)
         end
         if desired.Magnitude > 1 then desired = desired.Unit end
         velocity.VectorVelocity = desired * controls.FlySpeed:GetValue()
         local idle = desired.Magnitude < 0.001
+        -- Let position hold own idle physics instead of two constraints fighting.
+        velocity.Enabled = not idle
         if idle then
             if not hover.Enabled then hover.Position = root.Position end
             -- A position target prevents accumulated downward drift while idle.
@@ -161,7 +177,7 @@ return function(context)
         else
             hover.Enabled = false
         end
-        local flat = Vector3.new(direction.X, 0, direction.Z)
+        local flat = Vector3.new(desired.X, 0, desired.Z)
         if flat.Magnitude > 0.001 then
             orientation.CFrame = CFrame.lookAt(Vector3.zero, flat.Unit)
         end
@@ -177,7 +193,7 @@ return function(context)
     connections[#connections + 1] = RunService.PreSimulation:Connect(update)
     connections[#connections + 1] = Input.WindowFocusReleased:Connect(stop)
     connections[#connections + 1] = Input.TextBoxFocused:Connect(function()
-        verticalKeys = {}
+        flightKeys = {}
     end)
     connections[#connections + 1] = player.CharacterRemoving:Connect(stop)
     context.UI:OnDestroy(function()

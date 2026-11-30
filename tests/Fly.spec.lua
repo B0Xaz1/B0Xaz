@@ -23,7 +23,8 @@ Vector3.zero = Vector3.new(0, 0, 0)
 CFrame = { lookAt = function(_, direction) return direction end }
 math.clamp = function(v, lo, hi) return math.max(lo, math.min(hi, v)) end
 Enum = {
-    KeyCode = { Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" }, UserInputState = { Begin = "Begin", End = "End", Change = "Change" },
+    KeyCode = { W = "W", A = "A", S = "S", D = "D", Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" }, UserInputState = { Begin = "Begin", End = "End", Change = "Change" },
+    UserInputType = { Touch = { Name = "Touch" } },
     ContextActionResult = { Sink = "Sink" }, ContextActionPriority = { High = { Value = 3000 } },
     PositionAlignmentMode = { OneAttachment = 1 }, ForceLimitMode = { PerAxis = 1 },
     ActuatorRelativeTo = { World = 1 }, RaycastFilterType = { Exclude = 1 },
@@ -40,7 +41,7 @@ Enum.VelocityConstraintMode = { Vector = 1 }
 Enum.OrientationAlignmentMode = { OneAttachment = 1 }
 Enum.HumanoidStateType = { GettingUp = 1 }
 local pre = signal()
-local input = { WindowFocusReleased = signal(), TextBoxFocused = signal(), GetFocusedTextBox = function() return nil end }
+local input = { WindowFocusReleased = signal(), TextBoxFocused = signal(), GetFocusedTextBox = function() return nil end, GetLastInputType = function() return { Name = "Keyboard" } end }
 local root = { Parent = true, Position = Vector3.new(0, 50, 0), CFrame = { LookVector = Vector3.new(0,0,-1) } }
 local human = { Parent = true, RootPart = root, Health = 100, Sit = false, PlatformStand = false, AutoRotate = true, MoveDirection = Vector3.zero, ChangeState = function() end }
 local player = { Character = { FindFirstChildOfClass = function() return human end }, CharacterRemoving = signal() }
@@ -70,7 +71,7 @@ controls.FlyKey.callback()
 assert(context.FlyActive and human.PlatformStand and not human.AutoRotate)
 local velocity = instances[2]
 assert(velocity.VectorVelocity.Magnitude == 0, "idle hovers")
-human.MoveDirection = Vector3.new(1, 0, 0)
+action(nil, "Begin", { KeyCode = "D" })
 pre:Fire()
 assert(velocity.VectorVelocity.X == 50)
 action(nil, "Begin", { KeyCode = "E" })
@@ -83,31 +84,36 @@ action(nil, "End", { KeyCode = "E" })
 pre:Fire()
 assert(velocity.VectorVelocity.Y == 0)
 -- Forward movement follows camera pitch; pure looking while idle does not move.
-human.MoveDirection = Vector3.new(0, 0, -1)
+human.MoveDirection = Vector3.zero -- regression: input must work with no Humanoid movement
+action(nil, "End", { KeyCode = "D" })
+action(nil, "Begin", { KeyCode = "W" })
 camera.CFrame.LookVector = Vector3.new(0, 0.6, -0.8)
 pre:Fire()
 assert(velocity.VectorVelocity.Y > 0, "look up + forward ascends")
 camera.CFrame.LookVector = Vector3.new(0, -0.6, -0.8)
 pre:Fire()
 assert(velocity.VectorVelocity.Y < 0, "look down + forward descends")
-human.MoveDirection = Vector3.new(0, 0, 1)
+action(nil, "End", { KeyCode = "W" })
+action(nil, "Begin", { KeyCode = "S" })
 pre:Fire()
 assert(velocity.VectorVelocity.Y > 0, "backward reverses pitched movement")
 camera.CFrame.LookVector = Vector3.new(0, 1, 0)
-human.MoveDirection = Vector3.new(0, 0, -1)
+action(nil, "End", { KeyCode = "S" })
+action(nil, "Begin", { KeyCode = "W" })
 pre:Fire()
 assert(velocity.VectorVelocity.Y > 0, "vertical camera angle has stable fallback")
-human.MoveDirection = Vector3.zero
+action(nil, "End", { KeyCode = "W" })
+human.MoveDirection = Vector3.new(0, 0, -1) -- stale avatar input must not cause drift
 root.Position = Vector3.new(2, 80, 4)
 root.AssemblyLinearVelocity = Vector3.new(0, -20, 0)
 pre:Fire()
 local hover = instances[4]
-assert(hover.Enabled and hover.Position.Y == 80, "idle holds current position")
+assert(not velocity.Enabled and hover.Enabled and hover.Position.Y == 80, "idle holds current position")
 assert(velocity.VectorVelocity.Magnitude == 0 and root.AssemblyLinearVelocity.Y == 0)
 root.Position = Vector3.new(2, 79.9, 4)
 pre:Fire()
 assert(hover.Position.Y == 80, "hover target does not drift with avatar")
-human.MoveDirection = Vector3.new(1, 0, 0)
+action(nil, "Begin", { KeyCode = "D" })
 pre:Fire()
 assert(not hover.Enabled, "movement releases position hold")
 controls.FlyKey.callback()
