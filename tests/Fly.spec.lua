@@ -40,7 +40,7 @@ end }
 Enum.VelocityConstraintMode = { Vector = 1 }
 Enum.OrientationAlignmentMode = { OneAttachment = 1 }
 Enum.HumanoidStateType = { GettingUp = 1 }
-Enum.RenderPriority = { Character = { Value = 300 } }
+Enum.RenderPriority = { Character = { Value = 300 }, Last = { Value = 2000 } }
 local renders = {}
 local pre = signal()
 local heldKeys = {}
@@ -57,7 +57,13 @@ local services = {
         UnbindFromRenderStep = function(_, name) renders[name] = nil end,
     },
     ContextActionService = {
-        BindActionAtPriority = function(_, _, fn) action = fn end,
+        BindActionAtPriority = function(_, _, fn)
+            action = function(name, state, event)
+                if state == "Begin" then heldKeys[event.KeyCode] = true end
+                if state == "End" then heldKeys[event.KeyCode] = false end
+                return fn(name, state, event)
+            end
+        end,
         UnbindAction = function() action = nil end,
     },
 }
@@ -153,6 +159,7 @@ print("PASS: fly enable gate, key toggling, movement, speed, vertical input, fre
 
 -- Starting with a key already held must not require a second key press.
 assert(loadfile("src/Features/Fly.lua"))()(context)
+heldKeys = {}
 heldKeys.W = true
 camera.CFrame.LookVector = Vector3.new(0, 0.6, -0.8)
 controls.FlyKey.callback()
@@ -166,10 +173,13 @@ cleanup()
 print("PASS: held-key entry and walking-input pass-through")
 
 assert(loadfile("src/Features/Fly.lua"))()(context)
+heldKeys = {}
 heldKeys.W = true
 controls.FlyKey.callback()
 controls.FlyKey.callback()
 assert(not context.FlyActive and renders.B0Xaz_FlyWalkHandoff, "exit installs walking handoff")
+pre:Fire()
+assert(human.lastMove.Z == -1, "continuous hold survives the first physics step after exit")
 renders.B0Xaz_FlyWalkHandoff()
 assert(human.lastMove.Z == -1 and human.relative, "held W continues camera-relative walking")
 heldKeys.W = false

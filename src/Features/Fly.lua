@@ -31,25 +31,23 @@ return function(context)
         return false
     end
 
+    local walkingHandoff
     local handoffName = "B0Xaz_FlyWalkHandoff"
     local function clearHandoff()
+        walkingHandoff = nil
         RunService:UnbindFromRenderStep(handoffName)
     end
 
-    local function handoffWalking(previousHuman)
+    local function handoffWalking(previousHuman, held)
         clearHandoff()
-        local held = {}
-        for _, code in ipairs({ Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D }) do
-            if Input:IsKeyDown(code) then held[code] = true end
-        end
         if not next(held) then return end
         -- PlayerModule can lose its held-key state when PlatformStand ends.
         -- Bridge only keys held at exit, after the normal controller updates.
-        RunService:BindToRenderStep(handoffName, Enum.RenderPriority.Character.Value + 1, function()
+        walkingHandoff = function()
             local character = player.Character
             if destroyed or requested or context.FreeCamActive or blocked()
                 or not previousHuman.Parent or previousHuman.Health <= 0
-                or previousHuman.Sit or previousHuman.PlatformStand
+                or previousHuman.Sit
                 or not character or character:FindFirstChildOfClass("Humanoid") ~= previousHuman then
                 clearHandoff()
                 return
@@ -67,6 +65,9 @@ return function(context)
                 key(Enum.KeyCode.S) - key(Enum.KeyCode.W))
             if direction.Magnitude > 1 then direction = direction.Unit end
             previousHuman:Move(direction, true)
+        end
+        RunService:BindToRenderStep(handoffName, Enum.RenderPriority.Last.Value + 1, function()
+            if walkingHandoff then walkingHandoff() end
         end)
     end
 
@@ -94,10 +95,16 @@ return function(context)
 
     local function stop()
         local previousHuman = human
+        -- Capture before unbinding; unbinding actions can dispatch Cancel and
+        -- invalidate the seeded flight-key table during the transition.
+        local held = {}
+        for _, code in ipairs({ Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D }) do
+            if Input:IsKeyDown(code) then held[code] = true end
+        end
         requested = false
         release()
         if previousHuman and not destroyed and not context.FreeCamActive and not blocked() then
-            handoffWalking(previousHuman)
+            handoffWalking(previousHuman, held)
         end
     end
 
@@ -164,6 +171,7 @@ return function(context)
 
     local function update()
         if destroyed then return end
+        if walkingHandoff then walkingHandoff() end
         if not requested or not controls.Fly:GetValue() then
             if root then release() end
             return
@@ -182,6 +190,13 @@ return function(context)
             or not orientation.Parent or not attachment.Parent or not hover or not hover.Parent then
             release()
             start(nextHuman, nextRoot)
+        end
+        -- Poll physical keyboard state every physics step, including keys
+        -- held before entering flight. Action Begin/Cancel history is not truth.
+        if not blocked() then
+            for _, code in ipairs(movementKeys) do
+                flightKeys[code] = Input:IsKeyDown(code)
+            end
         end
         local direction = human.MoveDirection
         local function key(code) return flightKeys[code] and 1 or 0 end

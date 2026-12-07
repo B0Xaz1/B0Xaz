@@ -125,3 +125,7 @@ On flight exit a temporary post-controller walking handoff reapplies only WASD
 keys physically held at exit, until each is released. This handles PlayerModule
 losing held-key state across PlatformStand. Reentry, chat, focus loss, respawn,
 and unload cancel the handoff; no synthetic key events are used.
+The walking handoff also runs on PreSimulation, and its render pass runs after
+normal character updates. Held keys are captured before flight actions unbind;
+flight itself polls physical key state each simulation step rather than depending
+on Begin/Cancel events for a key held continuously across both transitions.
