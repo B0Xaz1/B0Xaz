@@ -121,3 +121,7 @@ Flight input transitions: WASD passes through to Roblox's walking controller whi
 also driving flight. Holding a direction across the flight key preserves walking
 input on exit. Keys already held when entering flight are sampled on activation.
 This preserves physically held input; releasing a key still stops movement.
+On flight exit a temporary post-controller walking handoff reapplies only WASD
+keys physically held at exit, until each is released. This handles PlayerModule
+losing held-key state across PlatformStand. Reentry, chat, focus loss, respawn,
+and unload cancel the handoff; no synthetic key events are used.

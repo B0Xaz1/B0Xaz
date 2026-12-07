@@ -40,17 +40,22 @@ end }
 Enum.VelocityConstraintMode = { Vector = 1 }
 Enum.OrientationAlignmentMode = { OneAttachment = 1 }
 Enum.HumanoidStateType = { GettingUp = 1 }
+Enum.RenderPriority = { Character = { Value = 300 } }
+local renders = {}
 local pre = signal()
 local heldKeys = {}
 local input = { IsKeyDown = function(_, code) return heldKeys[code] == true end, WindowFocusReleased = signal(), TextBoxFocused = signal(), GetFocusedTextBox = function() return nil end, GetLastInputType = function() return { Name = "Keyboard" } end }
 local root = { Parent = true, Position = Vector3.new(0, 50, 0), CFrame = { LookVector = Vector3.new(0,0,-1) } }
-local human = { Parent = true, RootPart = root, Health = 100, Sit = false, PlatformStand = false, AutoRotate = true, MoveDirection = Vector3.zero, ChangeState = function() end }
+local human = { Parent = true, RootPart = root, Health = 100, Sit = false, PlatformStand = false, AutoRotate = true, MoveDirection = Vector3.zero, ChangeState = function() end, Move = function(self, direction, relative) self.lastMove = direction self.relative = relative end }
 local player = { Character = { FindFirstChildOfClass = function() return human end }, CharacterRemoving = signal() }
 local action, cleanup
 local camera = { CFrame = { LookVector = Vector3.new(0,0,-1), ToOrientation = function() return 0,0,0 end } }
 local services = {
     Workspace = { CurrentCamera = camera },
-    Players = { LocalPlayer = player }, UserInputService = input, RunService = { PreSimulation = pre },
+    Players = { LocalPlayer = player }, UserInputService = input, RunService = { PreSimulation = pre,
+        BindToRenderStep = function(_, name, _, fn) renders[name] = fn end,
+        UnbindFromRenderStep = function(_, name) renders[name] = nil end,
+    },
     ContextActionService = {
         BindActionAtPriority = function(_, _, fn) action = fn end,
         UnbindAction = function() action = nil end,
@@ -159,3 +164,16 @@ pre:Fire()
 assert(seededVelocity.VectorVelocity.Magnitude == 0, "released key does not stick")
 cleanup()
 print("PASS: held-key entry and walking-input pass-through")
+
+assert(loadfile("src/Features/Fly.lua"))()(context)
+heldKeys.W = true
+controls.FlyKey.callback()
+controls.FlyKey.callback()
+assert(not context.FlyActive and renders.B0Xaz_FlyWalkHandoff, "exit installs walking handoff")
+renders.B0Xaz_FlyWalkHandoff()
+assert(human.lastMove.Z == -1 and human.relative, "held W continues camera-relative walking")
+heldKeys.W = false
+renders.B0Xaz_FlyWalkHandoff()
+assert(not renders.B0Xaz_FlyWalkHandoff and human.lastMove.Magnitude == 0, "release ends handoff")
+cleanup()
+print("PASS: flight exit reapplies physically held walking input until release")

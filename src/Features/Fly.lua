@@ -31,6 +31,45 @@ return function(context)
         return false
     end
 
+    local handoffName = "B0Xaz_FlyWalkHandoff"
+    local function clearHandoff()
+        RunService:UnbindFromRenderStep(handoffName)
+    end
+
+    local function handoffWalking(previousHuman)
+        clearHandoff()
+        local held = {}
+        for _, code in ipairs({ Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D }) do
+            if Input:IsKeyDown(code) then held[code] = true end
+        end
+        if not next(held) then return end
+        -- PlayerModule can lose its held-key state when PlatformStand ends.
+        -- Bridge only keys held at exit, after the normal controller updates.
+        RunService:BindToRenderStep(handoffName, Enum.RenderPriority.Character.Value + 1, function()
+            local character = player.Character
+            if destroyed or requested or context.FreeCamActive or blocked()
+                or not previousHuman.Parent or previousHuman.Health <= 0
+                or previousHuman.Sit or previousHuman.PlatformStand
+                or not character or character:FindFirstChildOfClass("Humanoid") ~= previousHuman then
+                clearHandoff()
+                return
+            end
+            for code in pairs(held) do
+                if not Input:IsKeyDown(code) then held[code] = nil end
+            end
+            if not next(held) then
+                previousHuman:Move(Vector3.zero, true)
+                clearHandoff()
+                return
+            end
+            local function key(code) return held[code] and 1 or 0 end
+            local direction = Vector3.new(key(Enum.KeyCode.D) - key(Enum.KeyCode.A), 0,
+                key(Enum.KeyCode.S) - key(Enum.KeyCode.W))
+            if direction.Magnitude > 1 then direction = direction.Unit end
+            previousHuman:Move(direction, true)
+        end)
+    end
+
     local function release()
         Actions:UnbindAction(actionName)
         flightKeys = {}
@@ -54,11 +93,16 @@ return function(context)
     end
 
     local function stop()
+        local previousHuman = human
         requested = false
         release()
+        if previousHuman and not destroyed and not context.FreeCamActive and not blocked() then
+            handoffWalking(previousHuman)
+        end
     end
 
     local function start(nextHuman, nextRoot)
+        clearHandoff()
         human, root = nextHuman, nextRoot
         saved = { PlatformStand = human.PlatformStand, AutoRotate = human.AutoRotate }
         human.PlatformStand = true
@@ -207,13 +251,21 @@ return function(context)
         if not enabled then stop() end
     end)
     connections[#connections + 1] = RunService.PreSimulation:Connect(update)
-    connections[#connections + 1] = Input.WindowFocusReleased:Connect(stop)
+    connections[#connections + 1] = Input.WindowFocusReleased:Connect(function()
+        stop()
+        clearHandoff()
+    end)
     connections[#connections + 1] = Input.TextBoxFocused:Connect(function()
+        clearHandoff()
         flightKeys = {}
     end)
-    connections[#connections + 1] = player.CharacterRemoving:Connect(stop)
+    connections[#connections + 1] = player.CharacterRemoving:Connect(function()
+        stop()
+        clearHandoff()
+    end)
     context.UI:OnDestroy(function()
         destroyed = true
+        clearHandoff()
         stop()
         for _, connection in ipairs(connections) do connection:Disconnect() end
     end)
