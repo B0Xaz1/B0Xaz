@@ -89,8 +89,8 @@ return function(context)
         orientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
         orientation.Attachment0 = attachment
         orientation.MaxTorque = math.huge
-        orientation.Responsiveness = 12
-        orientation.MaxAngularVelocity = math.rad(180)
+        orientation.Responsiveness = 30
+        orientation.MaxAngularVelocity = math.rad(540)
         orientation.CFrame = root.CFrame.Rotation
         orientation.Parent = root
         context.WallWalkActive = true
@@ -159,7 +159,7 @@ return function(context)
             if stepVelocity.Magnitude > 12 then stepVelocity = stepVelocity.Unit * 12 end
             velocity.VectorVelocity = stepVelocity
             local rotation = CFrame.lookAt(Vector3.zero, transition.Forward, transition.Normal)
-            orientation.CFrame = orientation.CFrame:Lerp(rotation, 1 - math.exp(-8 * dt))
+            orientation.CFrame = orientation.CFrame:Lerp(rotation, 1 - math.exp(-16 * dt))
             if delta.Magnitude < 0.25 or transition.Elapsed > 0.8 then
                 normal, tangent, facing = transition.Normal, transition.Forward, transition.Forward
                 transition = nil
@@ -216,7 +216,7 @@ return function(context)
         local surfaceFacing = facing - normal * facing:Dot(normal)
         if surfaceFacing.Magnitude < 0.01 then surfaceFacing = tangent end
         orientation.CFrame = orientation.CFrame:Lerp(
-            CFrame.lookAt(Vector3.zero, surfaceFacing.Unit, normal), 1 - math.exp(-10 * dt))
+            CFrame.lookAt(Vector3.zero, surfaceFacing.Unit, normal), 1 - math.exp(-24 * dt))
         if walkTrack then
             if direction.Magnitude > 0.01 then
                 if not walkTrack.IsPlaying then walkTrack:Play(0.15) end
