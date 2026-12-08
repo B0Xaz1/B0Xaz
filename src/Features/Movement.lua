@@ -98,7 +98,7 @@ return function(context)
     end
 
     local function startDash()
-        if destroyed or context.FreeCamActive or context.FlyActive or isTypingOrBinding() or not humanoid or humanoid.Health <= 0
+        if destroyed or context.WallWalkActive or context.FreeCamActive or context.FlyActive or isTypingOrBinding() or not humanoid or humanoid.Health <= 0
             or humanoid.Sit or os.clock() - lastDash < 0.5 then
             return
         end
@@ -160,7 +160,7 @@ return function(context)
         resetInput()
     end)
     connect(Input.JumpRequest, function()
-        if context.FreeCamActive or context.FlyActive or not controls.InfiniteJump:GetValue() or isTypingOrBinding()
+        if context.WallWalkActive or context.FreeCamActive or context.FlyActive or not controls.InfiniteJump:GetValue() or isTypingOrBinding()
             or not humanoid or humanoid.Health <= 0 or humanoid.Sit then
             return
         end
@@ -181,6 +181,7 @@ return function(context)
             resetInput()
         end
         apply()
+        if context.WallWalkActive then dash = nil end
         if not dash then
             return
         end

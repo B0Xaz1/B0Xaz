@@ -78,7 +78,7 @@ empty for now. Right Shift toggles menu visibility.
   Disabling, death/respawn, focus loss, unload, or entering Free Cam stops flight,
   removes the constraints, and restores PlatformStand/AutoRotate. Reentry requires
   pressing the flight key again, not merely leaving Free Cam.
-- Wall Walk remains UI-only.
+- Wall Walk is implemented as first-pass wall-plane traversal (details below).
 
 These are client-side controls; server-enforced movement rules may override them.
 
@@ -223,3 +223,20 @@ Prediction X/Y are now inside the Aiming section rather than a separate section.
 
 Mouse Lock and the Aim Method selector have been removed. Aiming uses camera
 control only; no scripted mouse movement functions are required.
+
+## Wall Walk (first pass)
+
+Enable and walk toward a collidable wall within 4 studs. The character rotates
+with its feet toward the wall; W/S climbs/descends and A/D traverses sideways.
+Idle holds against gravity. Space jumps away with a short reattach cooldown.
+Movement uses the current Humanoid walking/sprint speed. Global gravity and map
+collision are unchanged. Surface loss or disabling restores normal character
+PlatformStand/AutoRotate. Death, respawn, focus loss, and unload clean up.
+
+Fly, Free Cam, Float, VFly, and No Clip take priority; Wall Walk cannot attach
+while those modes conflict. Dash/Infinite Jump are suppressed while attached.
+This version targets vertical/slanted walls, not ceilings or seamless corner/ledge
+transitions. Camera controls remain Roblox defaults and are not rolled with the
+avatar. Server-enforced physics or custom controllers may override constraints.
+Test in Roblox on flat walls, slopes, wall edges, Space detachment, sprint,
+mode changes, respawn, and unload. In-game physics validation is still required.

@@ -92,6 +92,10 @@ return function(context)
         Name = "Wall Walk",
         Default = false,
     })
+    air:AddLabel({
+        Text = "Wall Walk: approach a wall. W/S: climb, A/D: sideways, Space: detach.",
+        Style = "Dim",
+    })
     controls.InfiniteJump = air:AddToggle({
         Name = "Infinite Jump",
         Default = false,
