@@ -1,0 +1,29 @@
+-- Presentation contract: all requested controls exist without behavior callbacks.
+local controls, sections = {}, {}
+local section = {}
+for _, kind in ipairs({ "Toggle", "Slider", "Keybind", "Dropdown", "Label" }) do
+    section["Add" .. kind] = function(self, config)
+        assert(config.Callback == nil, "Combat must remain UI-only")
+        local obj = { Kind = kind, Config = config, Section = self.title }
+        controls[#controls + 1] = obj
+        return obj
+    end
+end
+local tab = { AddSection = function(_, title, config)
+    sections[title] = config.Column
+    return setmetatable({ title = title }, { __index = section })
+end }
+Enum = { KeyCode = { LeftAlt = "LeftAlt", T = "T" } }
+local context = { Tabs = {}, Window = { AddTab = function(_, name) assert(name == "Combat") return tab end } }
+assert(loadfile("src/Tabs/Combat.lua"))()(context)
+assert(context.Tabs.Combat == tab)
+local count = 0
+for _, control in pairs(context.Controls.Combat) do
+    count = count + 1
+    assert(control.Config.Name)
+end
+assert(count == 17, "expected 7 toggles, 6 sliders, 2 keybinds, and 2 dropdowns")
+assert(context.Controls.Combat.PredictionX.Section == "Aim Prediction")
+assert(context.Controls.Combat.PredictionY.Section == "Aim Prediction")
+assert(sections.Aiming == 1 and sections.Targeting == 2)
+print("PASS: Combat UI controls, grouping, and no backend callbacks")

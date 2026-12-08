@@ -174,3 +174,17 @@ controllers may need game-specific support. Leaving the seat, death, Free Cam,
 focus loss, disabling, or unload removes all VFly-created constraints. No automatic
 reentry after respawn/seat changes. In-game physics/ownership testing is required.
 Mock smoke test: `lua tests/VehicleFly.spec.lua`.
+
+## Combat UI (no backend)
+
+`src/Tabs/Combat.lua` creates 17 controls, tracked in `context.Controls.Combat`:
+- Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (Left Alt), Aim Field of
+  View (0–500 px), and Aim Smoothing (0–100).
+- Aim Prediction: grouped X/Y sliders (0–1, step 0.001, default 0).
+- Targeting: Team/Visibility/Friend checks (on by default), Target Range
+  (0–5000 studs), Target Priority, and Target Part Selector.
+- Triggerbot: toggle (off), rebindable T key, and Trigger Delay (0–1000 ms).
+
+Aimbot, Aim Assist, Target Lock, and Triggerbot default off. All controls only
+manage UI values; no targeting, aiming, prediction, camera, or firing is wired.
+Run `lua tests/CombatUI.spec.lua` to check controls/grouping and absence of callbacks.
