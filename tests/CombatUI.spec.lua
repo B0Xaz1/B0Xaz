@@ -3,7 +3,7 @@ local controls, sections = {}, {}
 local section = {}
 for _, kind in ipairs({ "Toggle", "Slider", "Keybind", "Dropdown", "Label" }) do
     section["Add" .. kind] = function(self, config)
-        assert(config.Callback == nil, "Combat must remain UI-only")
+        assert(config.Callback == nil, "Presentation must not own backend callbacks")
         local obj = { Kind = kind, Config = config, Section = self.title }
         controls[#controls + 1] = obj
         return obj
@@ -26,4 +26,4 @@ assert(count == 17, "expected 7 toggles, 6 sliders, 2 keybinds, and 2 dropdowns"
 assert(context.Controls.Combat.PredictionX.Section == "Aim Prediction")
 assert(context.Controls.Combat.PredictionY.Section == "Aim Prediction")
 assert(sections.Aiming == 1 and sections.Targeting == 2)
-print("PASS: Combat UI controls, grouping, and no backend callbacks")
+print("PASS: Combat UI controls, grouping, and separation from backend")

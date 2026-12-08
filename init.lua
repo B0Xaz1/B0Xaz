@@ -25,6 +25,7 @@ local setupFloat = loadModule("src/Features/Float.lua")
 local setupFly = loadModule("src/Features/Fly.lua")
 local setupNoClip = loadModule("src/Features/NoClip.lua")
 local setupVehicleFly = loadModule("src/Features/VehicleFly.lua")
+local setupCombat = loadModule("src/Features/Combat.lua")
 local tabBuilders = {
     loadModule("src/Tabs/Movement.lua"),
     loadModule("src/Tabs/Combat.lua"),
@@ -49,5 +50,6 @@ setupFloat(context)
 setupFly(context)
 setupNoClip(context)
 setupVehicleFly(context)
+setupCombat(context)
 
 return context

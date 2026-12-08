@@ -1,4 +1,4 @@
--- UI only. No targeting, camera control, prediction, or firing backend.
+-- Combat presentation; behavior is connected by Features/Combat.lua.
 return function(context)
     local tab = context.Window:AddTab("Combat")
     context.Tabs.Combat = tab
@@ -84,7 +84,7 @@ return function(context)
         Suffix = " ms",
     })
     trigger:AddLabel({
-        Text = "UI preview only. Combat behavior is not connected.",
+        Text = "Hold the assigned keys to aim/fire. Triggerbot requires an equipped Tool.",
         Style = "Dim",
     })
 

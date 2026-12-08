@@ -175,7 +175,7 @@ focus loss, disabling, or unload removes all VFly-created constraints. No automa
 reentry after respawn/seat changes. In-game physics/ownership testing is required.
 Mock smoke test: `lua tests/VehicleFly.spec.lua`.
 
-## Combat UI (no backend)
+## Combat
 
 `src/Tabs/Combat.lua` creates 17 controls, tracked in `context.Controls.Combat`:
 - Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (Left Alt), Aim Field of
@@ -185,6 +185,29 @@ Mock smoke test: `lua tests/VehicleFly.spec.lua`.
   (0–5000 studs), Target Priority, and Target Part Selector.
 - Triggerbot: toggle (off), rebindable T key, and Trigger Delay (0–1000 ms).
 
-Aimbot, Aim Assist, Target Lock, and Triggerbot default off. All controls only
-manage UI values; no targeting, aiming, prediction, camera, or firing is wired.
+Aimbot, Aim Assist, Target Lock, and Triggerbot default off. The UI stays separate from the backend in `src/Features/Combat.lua`.
+Hold the assigned aim key to activate enabled aiming modes and hold the trigger
+key to activate Triggerbot.
 Run `lua tests/CombatUI.spec.lua` to check controls/grouping and absence of callbacks.
+
+Combat backend behavior:
+- Target selection applies team, friend, visibility, range, part, and priority
+  settings. FOV is a pixel radius from viewport center. Torso supports R6 Torso
+  and R15 UpperTorso. Unknown/failed friendship lookups exclude targets until a
+  successful lookup; friendship results refresh periodically.
+- Aimbot/Target Lock use smoothing (zero snaps). Aim Assist alone enforces gentle
+  smoothing. Target Lock retains a valid target while the aim key is held; losing
+  eligibility reacquires. Prediction X leads horizontal X/Z velocity, Y leads
+  vertical velocity; values are seconds.
+- Triggerbot raycasts from viewport center and only fires over an eligible player.
+  Delay is milliseconds of continuous targeting; target changes reset the timer.
+  Activation is rate-limited to at least 50 ms for safety/performance, even at 0.
+  It pulses the equipped Tool using Activate/Deactivate; it does not synthesize
+  clicks or implement custom game weapon remotes.
+- Chat/key capture, Free Cam, and focus loss suspend combat. Respawn/unload clears
+  locks and pending fire. No target is selected outside the configured aim FOV.
+
+Roblox testing required: exercise checks individually, both priorities, R6/R15
+parts, key rebinds, lock reacquisition, smoothing/prediction, target changes during
+trigger delay, equipped Tool compatibility, chat/focus, respawn, and unload.
+Syntax/UI tests do not validate in-game aiming or weapon behavior.
