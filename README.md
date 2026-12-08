@@ -137,3 +137,21 @@ Free Cam. Chat, focus loss, respawn, reentry, and unload cancel this handoff.
 Free Cam now passes WASD Begin/End through to the default walking controller
 instead of sinking them. Avatar movement is zeroed separately at the end of the
 render pipeline and before physics, preserving controller state for the exit.
+
+## No Clip
+
+Base Movement includes an off-by-default No Clip switch and mode dropdown:
+- **Player Collisions** disables CanCollide on the local character's BaseParts,
+  including accessory parts. Newly added parts are handled before physics.
+- **Part Collisions** leaves the character unchanged and disables nearby world
+  BaseParts within 8 studs of the root, excluding player/NPC characters. Parts
+  leaving the radius are restored; this avoids disabling the entire map.
+
+Both modes are client-side, can pass through floors, and do not affect Terrain.
+Use Float/Fly if you need to stay airborne. Switching mode, disabling, death,
+respawn, or unloading restores the parts changed by this module. Originally
+non-collidable parts stay non-collidable. Server rules may override local changes.
+
+Run `lua tests/NoClip.spec.lua` for mock scope/restoration tests. In Roblox test
+both modes on walls/floors, switching while enabled, movement away from parts,
+respawn, and unload. Collision/streaming behavior requires in-game verification.

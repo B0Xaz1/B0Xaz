@@ -50,6 +50,20 @@ return function(context)
         Style = "Dim",
     })
 
+    controls.NoClip = movement:AddToggle({
+        Name = "No Clip",
+        Default = false,
+    })
+    controls.NoClipMode = movement:AddDropdown({
+        Name = "No Clip Mode",
+        Options = { "Player Collisions", "Part Collisions" },
+        Default = "Player Collisions",
+    })
+    movement:AddLabel({
+        Text = "Part mode affects nearby world parts. Both modes can pass through floors.",
+        Style = "Dim",
+    })
+
     local sprint = tab:AddSection("Sprint", { Column = 1 })
     controls.Sprint = sprint:AddToggle({
         Name = "Sprint",
