@@ -177,7 +177,7 @@ Mock smoke test: `lua tests/VehicleFly.spec.lua`.
 
 ## Combat
 
-`src/Tabs/Combat.lua` creates 19 controls, tracked in `context.Controls.Combat`:
+`src/Tabs/Combat.lua` creates 18 controls, tracked in `context.Controls.Combat`:
 - Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (right mouse), Hold/Toggle activation, Aim Field of
   View (0–500 px), and Aim Smoothing (0–100).
 - Aiming also includes grouped X/Y prediction sliders (0–1, step 0.001, default 0).
@@ -219,14 +219,7 @@ respawn, Free Cam, and unload clear toggled aiming. Triggerbot stays hold-only.
 Aim defaults: right mouse button, Hold mode, Aimbot off. Mouse defaults are
 normalized to the library mouse-binding fields so Hold and Toggle both work.
 
-Aim Method defaults to Camera Lock (the original behavior). Mouse Lock instead
-projects the predicted target to viewport coordinates and moves the cursor using
-`mousemoverel`, applying the same smoothing. It never writes camera CFrame and
-never silently falls back to camera aiming. Unsupported runtimes show a warning.
-Free cursors prefer `mousemoveabs` with `mousemoverel` fallback. Locked cursors
-use relative deltas from viewport center, with absolute movement as a fallback
-when relative movement is unavailable. Calls are protected and failures warn once.
-The backend never writes camera CFrame in Mouse Lock, but games may translate
-mouse input into camera rotation. Universal cursor override is not guaranteed.
-Mouse Lock still uses viewport-center FOV and the shared targeting checks.
 Prediction X/Y are now inside the Aiming section rather than a separate section.
+
+Mouse Lock and the Aim Method selector have been removed. Aiming uses camera
+control only; no scripted mouse movement functions are required.

@@ -10,11 +10,6 @@ return function(context)
     controls.Aimbot = aiming:AddToggle({ Name = "Aimbot", Default = false })
     controls.AimAssist = aiming:AddToggle({ Name = "Aim Assist", Default = false })
     controls.TargetLock = aiming:AddToggle({ Name = "Target Lock", Default = false })
-    controls.AimMethod = aiming:AddDropdown({
-        Name = "Aim Method",
-        Options = { "Camera Lock", "Mouse Lock" },
-        Default = "Camera Lock",
-    })
     controls.AimMode = aiming:AddDropdown({
         Name = "Aim Activation",
         Options = { "Hold", "Toggle" },
