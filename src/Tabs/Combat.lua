@@ -10,9 +10,14 @@ return function(context)
     controls.Aimbot = aiming:AddToggle({ Name = "Aimbot", Default = false })
     controls.AimAssist = aiming:AddToggle({ Name = "Aim Assist", Default = false })
     controls.TargetLock = aiming:AddToggle({ Name = "Target Lock", Default = false })
+    controls.AimMode = aiming:AddDropdown({
+        Name = "Aim Activation",
+        Options = { "Hold", "Toggle" },
+        Default = "Hold",
+    })
     controls.AimKey = aiming:AddKeybind({
         Name = "Aim Keybind",
-        Default = Enum.KeyCode.LeftAlt,
+        Default = Enum.KeyCode.C,
     })
     controls.AimFOV = aiming:AddSlider({
         Name = "Aim Field of View",
@@ -84,7 +89,7 @@ return function(context)
         Suffix = " ms",
     })
     trigger:AddLabel({
-        Text = "Hold the assigned keys to aim/fire. Triggerbot requires an equipped Tool.",
+        Text = "Aim uses Hold/Toggle mode. Hold the trigger key to fire an equipped Tool.",
         Style = "Dim",
     })
 

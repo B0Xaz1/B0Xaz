@@ -10,6 +10,8 @@ return function(context)
     local connections = {}
     local destroyed = false
     local focused = true
+    local aimToggled = false
+    local previousAimKey
     local locked, triggerTarget, triggerSince
     local firedTool
     local renderName = "B0Xaz_Combat"
@@ -43,8 +45,23 @@ return function(context)
         firedTool = nil
     end
     local function reset()
+        aimToggled = false
         locked, triggerTarget, triggerSince = nil, nil, nil
         deactivate()
+    end
+
+    previousAimKey = c.AimKey:GetKey()
+    c.AimKey:SetCallback(function()
+        if blocked() then return end
+        if c.AimMode:GetValue() == "Toggle" then
+            if c.Aimbot:GetValue() or c.AimAssist:GetValue() or c.TargetLock:GetValue() then
+                aimToggled = not aimToggled
+            end
+        end
+    end)
+    c.AimMode:SetCallback(reset)
+    for _, name in ipairs({ "Aimbot", "AimAssist", "TargetLock" }) do
+        c[name]:SetCallback(reset)
     end
 
     local function valid(other, camera, center, enforceFov)
@@ -97,7 +114,14 @@ return function(context)
             end
         end
         local center = camera.ViewportSize * 0.5
-        local aiming = held(c.AimKey) and (c.Aimbot:GetValue() or c.AimAssist:GetValue() or c.TargetLock:GetValue())
+        local key = c.AimKey:GetKey()
+        if key ~= previousAimKey then
+            aimToggled = false
+            previousAimKey = key
+        end
+        local aimActive = c.AimMode:GetValue() == "Toggle" and aimToggled
+            or (c.AimMode:GetValue() == "Hold" and held(c.AimKey))
+        local aiming = aimActive and (c.Aimbot:GetValue() or c.AimAssist:GetValue() or c.TargetLock:GetValue())
         if aiming then
             local chosen, chosenPart
             if c.TargetLock:GetValue() and locked then

@@ -177,8 +177,8 @@ Mock smoke test: `lua tests/VehicleFly.spec.lua`.
 
 ## Combat
 
-`src/Tabs/Combat.lua` creates 17 controls, tracked in `context.Controls.Combat`:
-- Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (Left Alt), Aim Field of
+`src/Tabs/Combat.lua` creates 18 controls, tracked in `context.Controls.Combat`:
+- Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (C), Hold/Toggle activation, Aim Field of
   View (0–500 px), and Aim Smoothing (0–100).
 - Aim Prediction: grouped X/Y sliders (0–1, step 0.001, default 0).
 - Targeting: Team/Visibility/Friend checks (on by default), Target Range
@@ -186,7 +186,7 @@ Mock smoke test: `lua tests/VehicleFly.spec.lua`.
 - Triggerbot: toggle (off), rebindable T key, and Trigger Delay (0–1000 ms).
 
 Aimbot, Aim Assist, Target Lock, and Triggerbot default off. The UI stays separate from the backend in `src/Features/Combat.lua`.
-Hold the assigned aim key to activate enabled aiming modes and hold the trigger
+Use the aim key in the selected Hold/Toggle mode to activate enabled aiming modes; hold the trigger
 key to activate Triggerbot.
 Run `lua tests/CombatUI.spec.lua` to check controls/grouping and absence of callbacks.
 
@@ -211,3 +211,7 @@ Roblox testing required: exercise checks individually, both priorities, R6/R15
 parts, key rebinds, lock reacquisition, smoothing/prediction, target changes during
 trigger delay, equipped Tool compatibility, chat/focus, respawn, and unload.
 Syntax/UI tests do not validate in-game aiming or weapon behavior.
+
+Aim Activation defaults to Hold. In Toggle mode, C starts/stops aiming without
+changing feature switches. Mode/feature changes, rebinding, chat, focus loss,
+respawn, Free Cam, and unload clear toggled aiming. Triggerbot stays hold-only.

@@ -13,7 +13,7 @@ local tab = { AddSection = function(_, title, config)
     sections[title] = config.Column
     return setmetatable({ title = title }, { __index = section })
 end }
-Enum = { KeyCode = { LeftAlt = "LeftAlt", T = "T" } }
+Enum = { KeyCode = { C = "C", T = "T" } }
 local context = { Tabs = {}, Window = { AddTab = function(_, name) assert(name == "Combat") return tab end } }
 assert(loadfile("src/Tabs/Combat.lua"))()(context)
 assert(context.Tabs.Combat == tab)
@@ -22,7 +22,7 @@ for _, control in pairs(context.Controls.Combat) do
     count = count + 1
     assert(control.Config.Name)
 end
-assert(count == 17, "expected 7 toggles, 6 sliders, 2 keybinds, and 2 dropdowns")
+assert(count == 18, "expected 7 toggles, 6 sliders, 2 keybinds, and 3 dropdowns")
 assert(context.Controls.Combat.PredictionX.Section == "Aim Prediction")
 assert(context.Controls.Combat.PredictionY.Section == "Aim Prediction")
 assert(sections.Aiming == 1 and sections.Targeting == 2)
