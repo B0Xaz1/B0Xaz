@@ -2,6 +2,7 @@
 return function(context)
     local GuiService = game:GetService("GuiService")
     local moveMouse = mousemoverel
+    local moveMouseAbsolute = mousemoveabs
     local warnedMouse = false
     local Players = game:GetService("Players")
     local Input = game:GetService("UserInputService")
@@ -154,24 +155,35 @@ return function(context)
                     if c.AimAssist:GetValue() and not c.Aimbot:GetValue() then smooth = math.max(smooth, 15) end
                     local alpha = smooth <= 0 and 1 or 1 - math.exp(-dt * 60 / smooth)
                     if c.AimMethod:GetValue() == "Mouse Lock" then
-                        -- Never write camera.CFrame in mouse mode. Locked mouse
-                        -- input commonly rotates the camera, so suspend there.
-                        if type(moveMouse) ~= "function" then
-                            if not warnedMouse then
+                        -- Cursor movement only: never write camera.CFrame here.
+                        -- Locked cursor games consume relative deltas, while free
+                        -- cursor games can use absolute screen coordinates.
+                        local point, visible = camera:WorldToViewportPoint(target)
+                        if visible and point.Z > 0 then
+                            local inset = GuiService:GetGuiInset()
+                            local mouse = Input:GetMouseLocation()
+                            local origin = Input.MouseBehavior == Enum.MouseBehavior.Default
+                                and (mouse - inset) or center
+                            local delta = (Vector2.new(point.X, point.Y) - origin) * alpha
+                            local ok, err
+                            if Input.MouseBehavior == Enum.MouseBehavior.Default
+                                and type(moveMouseAbsolute) == "function" then
+                                ok, err = pcall(moveMouseAbsolute, mouse.X + delta.X, mouse.Y + delta.Y)
+                                if not ok and type(moveMouse) == "function" then
+                                    ok, err = pcall(moveMouse, delta.X, delta.Y)
+                                end
+                            elseif type(moveMouse) == "function" then
+                                ok, err = pcall(moveMouse, delta.X, delta.Y)
+                            elseif type(moveMouseAbsolute) == "function" then
+                                ok, err = pcall(moveMouseAbsolute,
+                                    point.X + inset.X, point.Y + inset.Y)
+                            else
+                                ok, err = false, "No mouse movement function is available."
+                            end
+                            if not ok and not warnedMouse then
                                 warnedMouse = true
-                                context.UI:Notify({ Title = "Mouse Lock", Content = "This runtime does not support mousemoverel.", Duration = 4, Type = "Warning" })
+                                context.UI:Notify({ Title = "Mouse Lock", Content = "Mouse movement unavailable: " .. tostring(err), Duration = 4, Type = "Warning" })
                             end
-                        elseif Input.MouseBehavior == Enum.MouseBehavior.Default then
-                            local point, visible = camera:WorldToViewportPoint(target)
-                            if visible and point.Z > 0 then
-                                local inset = GuiService:GetGuiInset()
-                                local cursor = Input:GetMouseLocation() - inset
-                                local delta = (Vector2.new(point.X, point.Y) - cursor) * alpha
-                                moveMouse(delta.X, delta.Y)
-                            end
-                        elseif not warnedMouse then
-                            warnedMouse = true
-                            context.UI:Notify({ Title = "Mouse Lock", Content = "Unlock the cursor to use mouse aiming without camera rotation.", Duration = 4, Type = "Warning" })
                         end
                     else
                         camera.CFrame = camera.CFrame:Lerp(desired, alpha)

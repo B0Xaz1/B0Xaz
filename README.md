@@ -223,7 +223,10 @@ Aim Method defaults to Camera Lock (the original behavior). Mouse Lock instead
 projects the predicted target to viewport coordinates and moves the cursor using
 `mousemoverel`, applying the same smoothing. It never writes camera CFrame and
 never silently falls back to camera aiming. Unsupported runtimes show a warning.
-Locked cursors (first person/shift lock/RMB camera-look) suspend mouse aiming to
-avoid indirect camera rotation. Unlock the cursor or use Camera Lock in those
-modes. Mouse Lock still uses viewport-center FOV and the shared targeting checks.
+Free cursors prefer `mousemoveabs` with `mousemoverel` fallback. Locked cursors
+use relative deltas from viewport center, with absolute movement as a fallback
+when relative movement is unavailable. Calls are protected and failures warn once.
+The backend never writes camera CFrame in Mouse Lock, but games may translate
+mouse input into camera rotation. Universal cursor override is not guaranteed.
+Mouse Lock still uses viewport-center FOV and the shared targeting checks.
 Prediction X/Y are now inside the Aiming section rather than a separate section.
