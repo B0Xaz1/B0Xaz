@@ -22,7 +22,7 @@ local function control(value)
     return {GetValue=function() return value end, GetKey=function() return value end,
         SetCallback=function(self,fn) self.callback=fn end}
 end
-local c={AimKey=control("C"),AimMode=control("Hold"),Aimbot=control(false),AimAssist=control(false),TargetLock=control(false)}
+local c={AimMethod=control("Camera Lock"),AimKey=control("C"),AimMode=control("Hold"),Aimbot=control(false),AimAssist=control(false),TargetLock=control(false)}
 assert(loadfile("src/Features/Combat.lua"))()({Controls={Combat=c},UI={OnDestroy=function(_,fn) cleanup=fn end}})
 assert(render)
 render(0.016) -- no camera is safe

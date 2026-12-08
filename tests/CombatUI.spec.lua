@@ -22,9 +22,9 @@ for _, control in pairs(context.Controls.Combat) do
     count = count + 1
     assert(control.Config.Name)
 end
-assert(count == 18, "expected 7 toggles, 6 sliders, 2 keybinds, and 3 dropdowns")
-assert(context.Controls.Combat.PredictionX.Section == "Aim Prediction")
-assert(context.Controls.Combat.PredictionY.Section == "Aim Prediction")
+assert(count == 19, "expected 7 toggles, 6 sliders, 2 keybinds, and 4 dropdowns")
+assert(context.Controls.Combat.PredictionX.Section == "Aiming")
+assert(context.Controls.Combat.PredictionY.Section == "Aiming")
 assert(sections.Aiming == 1 and sections.Targeting == 2)
 print("PASS: Combat UI controls, grouping, and separation from backend")
 

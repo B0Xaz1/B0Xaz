@@ -10,6 +10,11 @@ return function(context)
     controls.Aimbot = aiming:AddToggle({ Name = "Aimbot", Default = false })
     controls.AimAssist = aiming:AddToggle({ Name = "Aim Assist", Default = false })
     controls.TargetLock = aiming:AddToggle({ Name = "Target Lock", Default = false })
+    controls.AimMethod = aiming:AddDropdown({
+        Name = "Aim Method",
+        Options = { "Camera Lock", "Mouse Lock" },
+        Default = "Camera Lock",
+    })
     controls.AimMode = aiming:AddDropdown({
         Name = "Aim Activation",
         Options = { "Hold", "Toggle" },
@@ -40,15 +45,14 @@ return function(context)
         Step = 1,
     })
 
-    local prediction = tab:AddSection("Aim Prediction", { Column = 1 })
-    controls.PredictionX = prediction:AddSlider({
+    controls.PredictionX = aiming:AddSlider({
         Name = "X Prediction",
         Min = 0,
         Max = 1,
         Default = 0,
         Step = 0.001,
     })
-    controls.PredictionY = prediction:AddSlider({
+    controls.PredictionY = aiming:AddSlider({
         Name = "Y Prediction",
         Min = 0,
         Max = 1,

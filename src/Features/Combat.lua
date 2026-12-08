@@ -1,5 +1,8 @@
 -- Shared client-side targeting/aiming and standard equipped-Tool activation.
 return function(context)
+    local GuiService = game:GetService("GuiService")
+    local moveMouse = mousemoverel
+    local warnedMouse = false
     local Players = game:GetService("Players")
     local Input = game:GetService("UserInputService")
     local RunService = game:GetService("RunService")
@@ -60,6 +63,7 @@ return function(context)
         end
     end)
     c.AimMode:SetCallback(reset)
+    c.AimMethod:SetCallback(function() warnedMouse = false reset() end)
     for _, name in ipairs({ "Aimbot", "AimAssist", "TargetLock" }) do
         c[name]:SetCallback(reset)
     end
@@ -149,7 +153,29 @@ return function(context)
                     -- Aim Assist alone always stays gradual, even at zero smoothing.
                     if c.AimAssist:GetValue() and not c.Aimbot:GetValue() then smooth = math.max(smooth, 15) end
                     local alpha = smooth <= 0 and 1 or 1 - math.exp(-dt * 60 / smooth)
-                    camera.CFrame = camera.CFrame:Lerp(desired, alpha)
+                    if c.AimMethod:GetValue() == "Mouse Lock" then
+                        -- Never write camera.CFrame in mouse mode. Locked mouse
+                        -- input commonly rotates the camera, so suspend there.
+                        if type(moveMouse) ~= "function" then
+                            if not warnedMouse then
+                                warnedMouse = true
+                                context.UI:Notify({ Title = "Mouse Lock", Content = "This runtime does not support mousemoverel.", Duration = 4, Type = "Warning" })
+                            end
+                        elseif Input.MouseBehavior == Enum.MouseBehavior.Default then
+                            local point, visible = camera:WorldToViewportPoint(target)
+                            if visible and point.Z > 0 then
+                                local inset = GuiService:GetGuiInset()
+                                local cursor = Input:GetMouseLocation() - inset
+                                local delta = (Vector2.new(point.X, point.Y) - cursor) * alpha
+                                moveMouse(delta.X, delta.Y)
+                            end
+                        elseif not warnedMouse then
+                            warnedMouse = true
+                            context.UI:Notify({ Title = "Mouse Lock", Content = "Unlock the cursor to use mouse aiming without camera rotation.", Duration = 4, Type = "Warning" })
+                        end
+                    else
+                        camera.CFrame = camera.CFrame:Lerp(desired, alpha)
+                    end
                 end
             end
         else locked = nil end
