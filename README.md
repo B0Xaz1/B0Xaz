@@ -178,7 +178,7 @@ Mock smoke test: `lua tests/VehicleFly.spec.lua`.
 ## Combat
 
 `src/Tabs/Combat.lua` creates 18 controls, tracked in `context.Controls.Combat`:
-- Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (C), Hold/Toggle activation, Aim Field of
+- Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (right mouse), Hold/Toggle activation, Aim Field of
   View (0–500 px), and Aim Smoothing (0–100).
 - Aim Prediction: grouped X/Y sliders (0–1, step 0.001, default 0).
 - Targeting: Team/Visibility/Friend checks (on by default), Target Range
@@ -212,6 +212,9 @@ parts, key rebinds, lock reacquisition, smoothing/prediction, target changes dur
 trigger delay, equipped Tool compatibility, chat/focus, respawn, and unload.
 Syntax/UI tests do not validate in-game aiming or weapon behavior.
 
-Aim Activation defaults to Hold. In Toggle mode, C starts/stops aiming without
+Aim Activation defaults to Hold. In Toggle mode, right mouse starts/stops aiming without
 changing feature switches. Mode/feature changes, rebinding, chat, focus loss,
 respawn, Free Cam, and unload clear toggled aiming. Triggerbot stays hold-only.
+
+Aim defaults: right mouse button, Hold mode, Aimbot off. Mouse defaults are
+normalized to the library mouse-binding fields so Hold and Toggle both work.

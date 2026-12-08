@@ -17,8 +17,13 @@ return function(context)
     })
     controls.AimKey = aiming:AddKeybind({
         Name = "Aim Keybind",
-        Default = Enum.KeyCode.C,
+        Default = Enum.UserInputType.MouseButton2,
     })
+    -- The library constructor stores Default as a keyboard key even for mouse
+    -- enums. Normalize mouse defaults so Matches() handles Toggle mode too.
+    controls.AimKey.Key = nil
+    controls.AimKey.MouseButton = Enum.UserInputType.MouseButton2
+    controls.AimKey:_paint()
     controls.AimFOV = aiming:AddSlider({
         Name = "Aim Field of View",
         Min = 0,
