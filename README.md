@@ -129,3 +129,8 @@ The walking handoff also runs on PreSimulation, and its render pass runs after
 normal character updates. Held keys are captured before flight actions unbind;
 flight itself polls physical key state each simulation step rather than depending
 on Begin/Cancel events for a key held continuously across both transitions.
+
+Free Cam also samples held movement keys on entry and every camera update.
+On exit it bridges physically held WASD into normal walking, using both physics
+and post-character updates until release. The avatar remains stationary during
+Free Cam. Chat, focus loss, respawn, reentry, and unload cancel this handoff.

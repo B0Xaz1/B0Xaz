@@ -28,7 +28,13 @@ Enum = {
     MouseBehavior = { Default = "Default", LockCurrentPosition = "Locked" },
     UserInputType = { MouseButton2 = "RMB", MouseMovement = "Move" },
 }
+local heldKeys = {}
+local pre = signal()
+Vector3 = { new = function(x,y,z) return { X=x,Y=y,Z=z,Magnitude=math.sqrt(x*x+y*y+z*z) } end }
+Vector3.zero = Vector3.new(0,0,0)
 local input = {
+    IsKeyDown = function(_, code) return heldKeys[code] == true end,
+    TextBoxFocused = signal(),
     InputBegan = signal(), InputEnded = signal(), InputChanged = signal(),
     WindowFocusReleased = signal(), MouseBehavior = "Default", MouseIconEnabled = true,
     GetFocusedTextBox = function() return nil end,
@@ -42,7 +48,8 @@ local function flushRelease()
 end
 local frame = { Position = {}, ToOrientation = function() return 0, 0, 0 end }
 local camera = { CFrame = frame, Focus = {}, CameraType = "Custom", CameraSubject = { Parent = true } }
-local player = { Character = {}, CharacterRemoving = signal() }
+local human = { Parent = true, Health = 100, Move = function(self, direction, relative) self.lastMove = direction self.relative = relative end }
+local player = { Character = { FindFirstChildOfClass = function() return human end }, CharacterRemoving = signal() }
 local services = {
     UserInputService = input, Players = { LocalPlayer = player },
     Workspace = { CurrentCamera = camera },
@@ -51,6 +58,7 @@ local services = {
         UnbindAction = function(_, name) actions[name] = nil end,
     },
     RunService = {
+        PreSimulation = pre,
         BindToRenderStep = function(_, name, _, fn) renders[name] = fn end,
         UnbindFromRenderStep = function(_, name) renders[name] = nil end,
     },
@@ -108,3 +116,18 @@ flushRelease()
 assert(input.MouseBehavior == "Default", "RMB released after exit is also unlocked")
 cleanup()
 print("PASS: free cam exit mouse unlock and late RMB release")
+
+assert(loadfile("src/Features/FreeCam.lua"))()(context)
+heldKeys.W = true
+controls.FreeCamKey.callback()
+pre:Fire()
+assert(human.lastMove.Magnitude == 0, "avatar remains still in free cam")
+controls.FreeCamKey.callback()
+pre:Fire()
+assert(human.lastMove.Z == -1 and human.relative, "uninterrupted held W resumes walking")
+heldKeys.W = false
+pre:Fire()
+assert(human.lastMove.Magnitude == 0 and not renders.B0Xaz_FreeCamWalkHandoff)
+cleanup()
+flushRelease()
+print("PASS: free cam uninterrupted held-key walking handoff")

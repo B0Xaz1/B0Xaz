@@ -62,8 +62,49 @@ return function(context)
         end
     end
 
+    local handoffName = "B0Xaz_FreeCamWalkHandoff"
+    local walkingHandoff
+    local function clearHandoff()
+        walkingHandoff = nil
+        RunService:UnbindFromRenderStep(handoffName)
+    end
+    local function handoffWalking(previousHuman, held)
+        clearHandoff()
+        if not previousHuman or not next(held) then return end
+        walkingHandoff = function()
+            local current = player.Character
+            if destroyed or active or context.FlyActive or blocked() or not previousHuman.Parent
+                or previousHuman.Health <= 0 or previousHuman.Sit
+                or not current or current:FindFirstChildOfClass("Humanoid") ~= previousHuman then
+                clearHandoff()
+                return
+            end
+            for code in pairs(held) do
+                if not Input:IsKeyDown(code) then held[code] = nil end
+            end
+            if not next(held) then
+                previousHuman:Move(Vector3.zero, true)
+                clearHandoff()
+                return
+            end
+            local function key(code) return held[code] and 1 or 0 end
+            local direction = Vector3.new(key(Enum.KeyCode.D) - key(Enum.KeyCode.A), 0,
+                key(Enum.KeyCode.S) - key(Enum.KeyCode.W))
+            if direction.Magnitude > 1 then direction = direction.Unit end
+            previousHuman:Move(direction, true)
+        end
+        RunService:BindToRenderStep(handoffName, Enum.RenderPriority.Last.Value + 1, function()
+            if walkingHandoff then walkingHandoff() end
+        end)
+    end
+
     local function stop()
         if not active then return end
+        local previousHuman = character and character:FindFirstChildOfClass("Humanoid")
+        local held = {}
+        for _, code in ipairs({ Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D }) do
+            if Input:IsKeyDown(code) then held[code] = true end
+        end
         active = false
         context.FreeCamActive = false
         RunService:UnbindFromRenderStep(renderName)
@@ -87,10 +128,12 @@ return function(context)
         end
         camera, saved = nil, nil
         unlockMouse()
+        if not destroyed and not blocked() then handoffWalking(previousHuman, held) end
     end
 
     local function start()
         if destroyed or active or not controls.FreeCam:GetValue() or blocked() then return end
+        clearHandoff()
         camera = Workspace.CurrentCamera
         character = player.Character
         if not camera then return end
@@ -106,6 +149,7 @@ return function(context)
         active = true
         context.FreeCamActive = true
         camera.CameraType = Enum.CameraType.Scriptable
+        for _, code in ipairs(keys) do down[code] = Input:IsKeyDown(code) end
         -- Sink avatar movement only while free cam is active. Input over a
         -- textbox/key picker is ignored, and release/cancel clears held keys.
         Actions:BindActionAtPriority(actionName, function(_, state, input)
@@ -129,6 +173,7 @@ return function(context)
                 return
             end
             if human then human:Move(Vector3.zero, false) end
+            for _, code in ipairs(keys) do down[code] = Input:IsKeyDown(code) end
             if blocked() then
                 down = {}
                 stopLooking()
@@ -181,10 +226,19 @@ return function(context)
             pitch = math.clamp(pitch - input.Delta.Y * 0.003, math.rad(-89), math.rad(89))
         end
     end)
-    connect(Input.WindowFocusReleased, stop)
-    connect(player.CharacterRemoving, stop)
+    connect(RunService.PreSimulation, function()
+        if walkingHandoff then walkingHandoff() end
+        if active then
+            local human = character and character:FindFirstChildOfClass("Humanoid")
+            if human then human:Move(Vector3.zero, false) end
+        end
+    end)
+    connect(Input.WindowFocusReleased, function() stop() clearHandoff() end)
+    connect(player.CharacterRemoving, function() stop() clearHandoff() end)
+    connect(Input.TextBoxFocused, clearHandoff)
     context.UI:OnDestroy(function()
         destroyed = true
+        clearHandoff()
         stop()
         for _, connection in ipairs(connections) do connection:Disconnect() end
     end)
