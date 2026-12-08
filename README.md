@@ -159,3 +159,18 @@ non-collidable parts stay non-collidable. Server rules may override local change
 Run `lua tests/NoClip.spec.lua` for mock scope/restoration tests. In Roblox test
 both modes on walls/floors, switching while enabled, movement away from parts,
 respawn, and unload. Collision/streaming behavior requires in-game verification.
+
+## VFly
+
+Vehicle section: default-on enable switch, rebindable V key, and speed slider.
+Sit in a VehicleSeat (driver seat), then press V to enter/exit. WASD flies relative
+to the camera, including forward/backward camera pitch; Q/E or Ctrl/Space moves
+vertically. Idle engages position hold. The vehicle keeps its initial orientation.
+Existing vehicle controllers are not removed, and collisions remain unchanged.
+
+Requires a client-controllable, unanchored seat assembly. Custom cars with a plain
+Seat, multiple disconnected assemblies, server-owned physics, or strong custom
+controllers may need game-specific support. Leaving the seat, death, Free Cam,
+focus loss, disabling, or unload removes all VFly-created constraints. No automatic
+reentry after respawn/seat changes. In-game physics/ownership testing is required.
+Mock smoke test: `lua tests/VehicleFly.spec.lua`.

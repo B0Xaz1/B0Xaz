@@ -126,6 +126,27 @@ return function(context)
         Step = 1,
     })
 
+    local vehicle = tab:AddSection("Vehicle", { Column = 1 })
+    controls.VehicleFly = vehicle:AddToggle({
+        Name = "VFly",
+        Default = true,
+    })
+    controls.VehicleFlyKey = vehicle:AddKeybind({
+        Name = "VFly Key",
+        Default = Enum.KeyCode.V,
+    })
+    controls.VehicleFlySpeed = vehicle:AddSlider({
+        Name = "VFly Speed",
+        Min = 1,
+        Max = 300,
+        Default = 50,
+        Step = 1,
+    })
+    vehicle:AddLabel({
+        Text = "Driver seat required. Assigned key: enter/exit. WASD: fly; Q/E: down/up.",
+        Style = "Dim",
+    })
+
     local camera = tab:AddSection("Camera", { Column = 2 })
     controls.FreeCam = camera:AddToggle({
         Name = "Free Cam",
