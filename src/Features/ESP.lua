@@ -112,9 +112,17 @@ return function(context)
                 if c.ESP:GetValue() and camera and origin then
                     local target, human, distance = eligible(other, origin)
                     if target then
-                        local team = c.UseTeamColors:GetValue() and not other.Neutral and other.Team ~= nil
-                        local color = team and other.TeamColor.Color or c.ESPColor:GetValue()
-                        local highlightColor = team and other.TeamColor.Color or c.HighlightColor:GetValue()
+                        local teamColor
+                        if c.UseTeamColors:GetValue() then
+                            -- Neutral/no-Team players still have a TeamColor.
+                            -- Prefer the Team object's current color so team
+                            -- recolors are reflected without relying on replication
+                            -- timing of the player's TeamColor property.
+                            local brickColor = other.Team and other.Team.TeamColor or other.TeamColor
+                            teamColor = brickColor and brickColor.Color
+                        end
+                        local color = teamColor or c.ESPColor:GetValue()
+                        local highlightColor = teamColor or c.HighlightColor:GetValue()
                         r.Highlight.Adornee = target
                         r.Highlight.FillColor, r.Highlight.OutlineColor = highlightColor, highlightColor
                         r.Highlight.Enabled = c.Highlight:GetValue()

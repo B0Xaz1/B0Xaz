@@ -52,7 +52,7 @@ return function(context)
         Default = Color3.fromRGB(255, 170, 80),
     })
     elements:AddLabel({
-        Text = "Team colors override both pickers. Neutral players use custom colors.",
+        Text = "Team colors override both pickers, including neutral players.",
         Style = "Dim",
     })
 

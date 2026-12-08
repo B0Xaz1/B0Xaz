@@ -267,8 +267,8 @@ Rendering is implemented separately in `src/Features/ESP.lua`. The master toggle
 controls all children; all features start off. Team/friend/range filters are shared.
 Boxes and corner boxes use projected character bounds. Name, numeric health,
 health bar, and distance stack above the box. Highlights use AlwaysOnTop depth.
-Use Team Colors overrides both ESP/Highlight colors for teamed players; neutral
-players use the custom pickers. Settings apply live. Friend lookup is cached,
+Use Team Colors overrides both ESP/Highlight colors using the Team object color
+or, if no Team is assigned, the player TeamColor (including neutral players). Settings apply live. Friend lookup is cached,
 refreshed, and fails closed while pending/unavailable. Player respawns rebuild
 Adornee/bounds automatically; leaving/unloading destroys owned overlays.
 The renderer uses Roblox GUI instances, not the executor Drawing API.
