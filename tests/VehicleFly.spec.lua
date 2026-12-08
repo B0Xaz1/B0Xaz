@@ -50,6 +50,20 @@ pressed.W=true
 c.VehicleFlyKey.callback()
 assert(context.VehicleFlyActive and bound and made[2].VectorVelocity.Y>0)
 pressed.W=false
+pressed.Space=true
+pressed.LeftControl=true
+pre:Fire()
+assert(made[2].VectorVelocity.Magnitude==0, "jump/control must not move VFly vertically")
+pressed.Space=false
+pressed.LeftControl=false
+pressed.E=true
+pre:Fire()
+assert(made[2].VectorVelocity.Y==50, "E ascends")
+pressed.E=false
+pressed.Q=true
+pre:Fire()
+assert(made[2].VectorVelocity.Y==-50, "Q descends")
+pressed.Q=false
 pre:Fire()
 assert(made[3].Parent and made[4].Enabled and not made[2].Enabled, "idle hover")
 human.SeatPart=nil

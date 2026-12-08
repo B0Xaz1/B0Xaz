@@ -143,7 +143,7 @@ return function(context)
         Step = 1,
     })
     vehicle:AddLabel({
-        Text = "Driver seat required. Assigned key: enter/exit. WASD: fly; Q/E: down/up.",
+        Text = "Driver seat required. Assigned key: enter/exit. WASD: fly; Q/E only: down/up.",
         Style = "Dim",
     })
 

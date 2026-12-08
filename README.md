@@ -164,8 +164,8 @@ respawn, and unload. Collision/streaming behavior requires in-game verification.
 
 Vehicle section: default-on enable switch, rebindable V key, and speed slider.
 Sit in a VehicleSeat (driver seat), then press V to enter/exit. WASD flies relative
-to the camera, including forward/backward camera pitch; Q/E or Ctrl/Space moves
-vertically. Idle engages position hold. The vehicle keeps its initial orientation.
+to the camera, including forward/backward camera pitch; only Q/E provides manual vertical
+input. Space is intercepted without ascending or jumping out of the seat. Idle engages position hold. The vehicle keeps its initial orientation.
 Existing vehicle controllers are not removed, and collisions remain unchanged.
 
 Requires a client-controllable, unanchored seat assembly. Custom cars with a plain

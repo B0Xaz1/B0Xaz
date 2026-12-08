@@ -98,8 +98,9 @@ return function(context)
         local function key(code) return not blocked() and Input:IsKeyDown(code) and 1 or 0 end
         local forward = key(Enum.KeyCode.W) - key(Enum.KeyCode.S)
         local strafe = key(Enum.KeyCode.D) - key(Enum.KeyCode.A)
-        local y = math.clamp(key(Enum.KeyCode.E) + key(Enum.KeyCode.Space)
-            - key(Enum.KeyCode.Q) - key(Enum.KeyCode.LeftControl), -1, 1)
+        -- Space remains intercepted to prevent jumping out of the seat, but
+        -- only Q/E provide manual vertical flight input.
+        local y = key(Enum.KeyCode.E) - key(Enum.KeyCode.Q)
         local camera = Workspace.CurrentCamera
         local look = camera and camera.CFrame.LookVector or seat.CFrame.LookVector
         local right = camera and camera.CFrame.RightVector or seat.CFrame.RightVector
