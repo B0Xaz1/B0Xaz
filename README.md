@@ -224,7 +224,7 @@ Prediction X/Y are now inside the Aiming section rather than a separate section.
 Mouse Lock and the Aim Method selector have been removed. Aiming uses camera
 control only; no scripted mouse movement functions are required.
 
-## Wall Walk (first pass)
+## Wall Walk
 
 Enable and walk toward a collidable wall within 4 studs. The character rotates
 with its feet toward the wall; W/S climbs/descends and A/D traverses sideways.
@@ -235,8 +235,16 @@ PlatformStand/AutoRotate. Death, respawn, focus loss, and unload clean up.
 
 Fly, Free Cam, Float, VFly, and No Clip take priority; Wall Walk cannot attach
 while those modes conflict. Dash/Infinite Jump are suppressed while attached.
-This version targets vertical/slanted walls, not ceilings or seamless corner/ledge
-transitions. Camera controls remain Roblox defaults and are not rolled with the
-avatar. Server-enforced physics or custom controllers may override constraints.
+Surface probes attempt concave wall/ceiling transitions and convex ledge wrapping.
+Forward direction is transported across surface changes, including upside down.
+R6 leg length is included in stand-off distance; R15 uses HipHeight, plus a small
+clearance margin. The character Animate walk/run asset is played while traversing
+when available, and its track is removed on detach. Custom rigs without a usable
+animation asset will not get the walking animation. Camera controls remain Roblox
+defaults and are not rolled with the avatar. Server-enforced physics or custom controllers may override constraints.
 Test in Roblox on flat walls, slopes, wall edges, Space detachment, sprint,
 mode changes, respawn, and unload. In-game physics validation is still required.
+
+Wall Walk corner transitions include a short position correction to clear the new
+face. Complex meshes, thin surfaces, and tight gaps need in-game testing; the
+lifecycle smoke test does not validate contact geometry or animation playback.

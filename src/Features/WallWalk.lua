@@ -1,4 +1,4 @@
--- First-pass wall traversal: approach a wall to attach, WASD on its plane,
+-- Surface traversal: approach a wall to attach, WASD on its plane,
 -- Space to jump away. Does not alter global gravity or map collision.
 return function(context)
     local Players = game:GetService("Players")
@@ -9,6 +9,7 @@ return function(context)
     local c = context.Controls.Movement
     local connections = {}
     local human, root, attachment, velocity, orientation, saved, normal
+    local tangent, walkTrack, walkAnimation
     local cooldown = 0
     local destroyed = false
     local worldUp = Vector3.new(0, 1, 0)
@@ -20,6 +21,9 @@ return function(context)
     end
 
     local function stop()
+        if walkTrack then walkTrack:Stop(0.15) walkTrack:Destroy() end
+        if walkAnimation then walkAnimation:Destroy() end
+        tangent, walkTrack, walkAnimation = nil, nil, nil
         for _, obj in pairs({ velocity, orientation, attachment }) do obj:Destroy() end
         if human and human.Parent and saved then
             human.PlatformStand = saved.PlatformStand
@@ -41,12 +45,29 @@ return function(context)
             if parent:IsA("Model") and parent:FindFirstChildOfClass("Humanoid") then return false end
             parent = parent.Parent
         end
-        return math.abs(hit.Normal.Y) < 0.65
+        return true
     end
 
     local function attach(nextHuman, nextRoot, hit)
         human, root, normal = nextHuman, nextRoot, hit.Normal
         saved = { PlatformStand = human.PlatformStand, AutoRotate = human.AutoRotate }
+        tangent = worldUp - normal * worldUp:Dot(normal)
+        if tangent.Magnitude < 0.01 then tangent = root.CFrame.LookVector end
+        tangent = tangent.Unit
+        -- Reuse this character's walk asset, not a hard-coded rig animation.
+        local animate = human.Parent:FindFirstChild("Animate")
+        local walk = animate and (animate:FindFirstChild("walk") or animate:FindFirstChild("run"))
+        local source = walk and walk:FindFirstChildWhichIsA("Animation", true)
+        local animator = human:FindFirstChildOfClass("Animator")
+        if source and animator then
+            walkAnimation = source:Clone()
+            local ok, track = pcall(function() return animator:LoadAnimation(walkAnimation) end)
+            if ok then
+                walkTrack = track
+                walkTrack.Looped = true
+                walkTrack.Priority = Enum.AnimationPriority.Action
+            end
+        end
         human.PlatformStand = true
         human.AutoRotate = false
         root.AssemblyLinearVelocity = Vector3.zero
@@ -93,17 +114,61 @@ return function(context)
             local move = nextHuman.MoveDirection
             if move.Magnitude < 0.1 then return end
             local hit = Workspace:Raycast(nextRoot.Position, move.Unit * 4, params)
-            if not valid(hit) then return end
+            if not valid(hit) or math.abs(hit.Normal.Y) > 0.65 then return end
             attach(nextHuman, nextRoot, hit)
         end
-        local distance = human.HipHeight + root.Size.Y * 0.5
+        -- R6 HipHeight is usually zero: its leg length must be included.
+        -- R15 HipHeight already includes the leg clearance.
+        local leg = character:FindFirstChild("Left Leg") or character:FindFirstChild("Right Leg")
+        local distance = human.HipHeight + root.Size.Y * 0.5 + (leg and leg.Size.Y or 0) + 0.25
+        distance = math.max(distance, root.Size.Y * 0.5 + 0.5)
+        local function key(code) return not blocked() and Input:IsKeyDown(code) and 1 or 0 end
+        local right = tangent:Cross(normal).Unit
+        local direction = tangent * (key(Enum.KeyCode.W) - key(Enum.KeyCode.S))
+            + right * (key(Enum.KeyCode.D) - key(Enum.KeyCode.A))
+        if direction.Magnitude > 1 then direction = direction.Unit end
         local hit = Workspace:Raycast(root.Position, -normal * (distance + 3), params)
+        local corner = false
+        if direction.Magnitude > 0.01 then
+            -- Concave corner: find the next wall/ceiling in front of the head.
+            local ahead = Workspace:Raycast(root.Position, direction.Unit * (distance + 1), params)
+            if valid(ahead) and ahead.Normal:Dot(normal) < 0.8 then
+                hit = ahead
+                corner = true
+            elseif not valid(hit) then
+                -- Convex lip: probe back around the edge from beyond the lip
+                -- and inside the old surface. This finds the top of a block.
+                local reach = distance + 1.5
+                local origin = root.Position + direction.Unit * reach - normal * (distance + 1)
+                local wrap = Workspace:Raycast(origin, -direction.Unit * (reach + 2), params)
+                if valid(wrap) then hit = wrap corner = true end
+            end
+        end
         if not valid(hit) then
             cooldown = os.clock() + 0.35
             stop()
             return
         end
-        normal = hit.Normal
+        if normal:Dot(hit.Normal) < 0.999 then
+            -- Parallel-transport forward around the corner. Projecting world up
+            -- fails on ceilings and reverses direction on the far side.
+            local axis = normal:Cross(hit.Normal)
+            if axis.Magnitude > 0.001 then
+                local rotation = CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(normal:Dot(hit.Normal), -1, 1)))
+                tangent = rotation:VectorToWorldSpace(tangent)
+                direction = rotation:VectorToWorldSpace(direction)
+            end
+            normal = hit.Normal
+            tangent = (tangent - normal * tangent:Dot(normal)).Unit
+        end
+        if corner then
+            -- Reposition onto the new face with full foot clearance. Sweeps
+            -- on later frames maintain adhesion instead of leaving the rig
+            -- trapped halfway through a lip.
+            root.CFrame = CFrame.lookAt(hit.Position + normal * distance,
+                hit.Position + normal * distance + tangent, normal)
+            hit = Workspace:Raycast(root.Position, -normal * (distance + 3), params) or hit
+        end
         if not blocked() and Input:IsKeyDown(Enum.KeyCode.Space) then
             local jumpRoot, away = root, normal
             cooldown = os.clock() + 0.65
@@ -111,21 +176,17 @@ return function(context)
             jumpRoot.AssemblyLinearVelocity = away * 28 + worldUp * 25
             return
         end
-        -- Surface normal becomes avatar up. World-up projected onto the wall
-        -- gives an intuitive climbing direction, including slanted walls.
-        local climb = worldUp - normal * worldUp:Dot(normal)
-        if climb.Magnitude < 0.01 then stop() return end
-        climb = climb.Unit
-        local right = climb:Cross(normal).Unit
-        local function key(code) return not blocked() and Input:IsKeyDown(code) and 1 or 0 end
-        local direction = climb * (key(Enum.KeyCode.W) - key(Enum.KeyCode.S))
-            + right * (key(Enum.KeyCode.D) - key(Enum.KeyCode.A))
-        if direction.Magnitude > 1 then direction = direction.Unit end
         local speed = human.WalkSpeed
         -- Correct distance to the surface without teleporting through it.
         local correction = math.clamp((distance - hit.Distance) * 12, -20, 20)
         velocity.VectorVelocity = direction * speed + normal * correction
-        orientation.CFrame = CFrame.lookAt(Vector3.zero, climb, normal)
+        orientation.CFrame = CFrame.lookAt(Vector3.zero, tangent, normal)
+        if walkTrack then
+            if direction.Magnitude > 0.01 then
+                if not walkTrack.IsPlaying then walkTrack:Play(0.15) end
+                walkTrack:AdjustSpeed(math.max(0.1, speed / 16))
+            elseif walkTrack.IsPlaying then walkTrack:Stop(0.15) end
+        end
         human.PlatformStand = true
         human.AutoRotate = false
     end
