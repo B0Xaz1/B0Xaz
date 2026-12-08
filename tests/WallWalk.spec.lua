@@ -15,7 +15,7 @@ Vector3={new=function() return {} end}
 local enabled=false
 local toggle={GetValue=function() return enabled end,SetCallback=function(self,fn) self.callback=fn end}
 local cleanup
-local context={Controls={Movement={WallWalk=toggle}},UI={OnDestroy=function(_,fn) cleanup=fn end}}
+local context={Controls={Movement={WallWalk=toggle,Float={GetValue=function() return false end},NoClip={GetValue=function() return false end}}},UI={OnDestroy=function(_,fn) cleanup=fn end}}
 assert(loadfile("src/Features/WallWalk.lua"))()(context)
 pre:Fire()
 enabled=true
