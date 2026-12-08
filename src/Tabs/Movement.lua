@@ -60,7 +60,7 @@ return function(context)
         Default = "Player Collisions",
     })
     movement:AddLabel({
-        Text = "Part mode affects nearby world parts. Both modes can pass through floors.",
+        Text = "Part mode preserves support underfoot. Player mode can pass through floors.",
         Style = "Dim",
     })
 

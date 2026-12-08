@@ -147,7 +147,11 @@ Base Movement includes an off-by-default No Clip switch and mode dropdown:
   BaseParts within 8 studs of the root, excluding player/NPC characters. Parts
   leaving the radius are restored; this avoids disabling the entire map.
 
-Both modes are client-side, can pass through floors, and do not affect Terrain.
+Both modes are client-side and do not affect Terrain. Player mode can pass through
+floors. Part mode uses five downward footprint probes to preserve supporting
+floors/slopes and restores previously disabled parts when they become support.
+Collision applies to whole parts: a single part serving as both floor and wall
+is preserved when supporting you.
 Use Float/Fly if you need to stay airborne. Switching mode, disabling, death,
 respawn, or unloading restores the parts changed by this module. Originally
 non-collidable parts stay non-collidable. Server rules may override local changes.

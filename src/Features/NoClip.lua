@@ -44,7 +44,30 @@ return function(context)
             params.FilterType = Enum.RaycastFilterType.Exclude
             params.FilterDescendantsInstances = exclude
             params.RespectCanCollide = false -- still find parts we disabled last frame
-            for _, part in ipairs(Workspace:GetPartBoundsInRadius(root.Position, 8, params)) do
+            local nearby = Workspace:GetPartBoundsInRadius(root.Position, 8, params)
+            local collidable = {}
+            for _, part in ipairs(nearby) do
+                if part.CanCollide or changed[part] then table.insert(collidable, part) end
+            end
+            -- Probe the footprint before changing collisions. Include parts we
+            -- disabled previously so stepping onto a new floor restores it.
+            local support = {}
+            local probe = RaycastParams.new()
+            probe.FilterType = Enum.RaycastFilterType.Include
+            probe.FilterDescendantsInstances = collidable
+            probe.RespectCanCollide = false
+            local distance = human.HipHeight + root.Size.Y * 0.5 + 2
+            local halfX, halfZ = root.Size.X * 0.45, root.Size.Z * 0.45
+            local offsets = {
+                Vector3.new(0, 0, 0), Vector3.new(halfX, 0, halfZ),
+                Vector3.new(-halfX, 0, halfZ), Vector3.new(halfX, 0, -halfZ),
+                Vector3.new(-halfX, 0, -halfZ),
+            }
+            for _, offset in ipairs(offsets) do
+                local hit = Workspace:Raycast(root.Position + offset, Vector3.new(0, -distance, 0), probe)
+                if hit and hit.Normal.Y > 0.45 then support[hit.Instance] = true end
+            end
+            for _, part in ipairs(nearby) do
                 -- Leave NPC characters alone as well.
                 local parent = part.Parent
                 local isCharacter = false
@@ -55,7 +78,7 @@ return function(context)
                     end
                     parent = parent.Parent
                 end
-                if not isCharacter then targets[part] = true end
+                if not isCharacter and not support[part] then targets[part] = true end
             end
         end
         for part, original in pairs(changed) do

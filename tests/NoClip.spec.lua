@@ -21,19 +21,24 @@ local function part(collide)
     return { CanCollide = collide, Parent = world, IsA = function(_, class) return class == "BasePart" end }
 end
 local body, accessory, ghost, wall, floor = part(true), part(true), part(false), part(true), part(true)
-local human = { Health = 100, RootPart = { Position = {} } }
+local vec = { __add = function(a,b) return setmetatable({X=a.X+b.X,Y=a.Y+b.Y,Z=a.Z+b.Z}, getmetatable(a)) end }
+Vector3 = { new = function(x,y,z) return setmetatable({X=x,Y=y,Z=z},vec) end }
+local human = { Health = 100, HipHeight = 2, RootPart = { Position = Vector3.new(0,5,0), Size = Vector3.new(2,2,1) } }
 local character = {
     FindFirstChildOfClass = function() return human end,
     GetDescendants = function() return { body, accessory, ghost } end,
 }
 local player = { Character = character, CharacterRemoving = signal() }
 local near = { wall, floor }
+local supported = floor
+world.Raycast = function() return supported and { Instance = supported, Normal = { Y = 1 } } end
 world.GetPartBoundsInRadius = function() return near end
 local pre = signal()
 local services = { Workspace = world, Players = { LocalPlayer = player, GetPlayers = function() return { player } end }, RunService = { PreSimulation = pre } }
 game = { GetService = function(_, name) return services[name] end }
 OverlapParams = { new = function() return {} end }
-Enum = { RaycastFilterType = { Exclude = 1 } }
+RaycastParams = { new = function() return {} end }
+Enum = { RaycastFilterType = { Exclude = 1, Include = 2 } }
 local controls = { NoClip = control(false), NoClipMode = control("Player Collisions") }
 local cleanup
 assert(loadfile("src/Features/NoClip.lua"))()({ Controls = { Movement = controls }, UI = { OnDestroy = function(_, fn) cleanup = fn end } })
@@ -48,7 +53,11 @@ assert(not body.CanCollide, "collision reapplied before physics")
 controls.NoClipMode.value = "Part Collisions"
 controls.NoClipMode.callback()
 assert(body.CanCollide and accessory.CanCollide and not ghost.CanCollide)
-assert(not wall.CanCollide and not floor.CanCollide)
+assert(not wall.CanCollide and floor.CanCollide, "supporting floor must remain collidable")
+supported = wall
+pre:Fire()
+assert(wall.CanCollide and not floor.CanCollide, "new support restored even if previously disabled")
+supported = floor
 near = { wall }
 pre:Fire()
 assert(floor.CanCollide and not wall.CanCollide, "distant parts restored")
