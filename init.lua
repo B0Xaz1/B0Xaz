@@ -27,6 +27,7 @@ local setupNoClip = loadModule("src/Features/NoClip.lua")
 local setupVehicleFly = loadModule("src/Features/VehicleFly.lua")
 local setupCombat = loadModule("src/Features/Combat.lua")
 local setupWallWalk = loadModule("src/Features/WallWalk.lua")
+local setupESP = loadModule("src/Features/ESP.lua")
 local tabBuilders = {
     loadModule("src/Tabs/Movement.lua"),
     loadModule("src/Tabs/Combat.lua"),
@@ -53,5 +54,6 @@ setupNoClip(context)
 setupVehicleFly(context)
 setupCombat(context)
 setupWallWalk(context)
+setupESP(context)
 
 return context

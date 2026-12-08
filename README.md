@@ -255,7 +255,7 @@ lifecycle smoke test does not validate contact geometry or animation playback.
 The revised Wall Walk transition/ceiling controls still require Roblox playtesting;
 syntax/lifecycle tests do not establish smooth physics or camera ergonomics.
 
-## Visuals UI (no backend)
+## Visuals ESP
 
 `src/Tabs/Visuals.lua` stores controls in `context.Controls.Visuals`:
 - Enable ESP (off), ESP Range (0–5000 studs, default 1000).
@@ -263,7 +263,20 @@ syntax/lifecycle tests do not establish smooth physics or camera ergonomics.
 - Child toggles: Boxes, Corners, Name, Health, Distance, Highlight (all off).
 - Independent ESP Color and Highlight Color pickers.
 
-All values are presentation-only. No overlays, player filtering, distance checks,
-health/name labels, or Highlights are created. The master/child relationship will
-be enforced by the future backend; UI selections can be prepared independently.
+Rendering is implemented separately in `src/Features/ESP.lua`. The master toggle
+controls all children; all features start off. Team/friend/range filters are shared.
+Boxes and corner boxes use projected character bounds. Name, numeric health,
+health bar, and distance stack above the box. Highlights use AlwaysOnTop depth.
+Use Team Colors overrides both ESP/Highlight colors for teamed players; neutral
+players use the custom pickers. Settings apply live. Friend lookup is cached,
+refreshed, and fails closed while pending/unavailable. Player respawns rebuild
+Adornee/bounds automatically; leaving/unloading destroys owned overlays.
+The renderer uses Roblox GUI instances, not the executor Drawing API.
 Run `lua tests/VisualsUI.spec.lua` to verify UI controls and defaults.
+
+ESP testing: verify each child separately and combined; range, exclusions, team
+changes, neutral/custom colors, friend lookup, health changes, respawns, players
+leaving, master disable, near-camera clipping, and unload. Roblox limits may cap
+visible Highlights in large servers. Bounds include accessories/tools and may be
+larger than the body. Syntax/UI/lifecycle tests do not validate visual placement.
+`lua tests/ESP.spec.lua` checks empty-player/missing-camera handling and cleanup.

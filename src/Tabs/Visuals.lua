@@ -1,4 +1,4 @@
--- Presentation only. ESP rendering/filtering is intentionally not connected.
+-- Visuals presentation; rendering is connected by Features/ESP.lua.
 return function(context)
     local tab = context.Window:AddTab("Visuals")
     context.Tabs.Visuals = tab
@@ -27,6 +27,10 @@ return function(context)
         Name = "Exclude Friends",
         Default = true,
     })
+    controls.UseTeamColors = esp:AddToggle({
+        Name = "Use Team Colors",
+        Default = false,
+    })
     controls.ESPColor = esp:AddColorPicker({
         Name = "ESP Color",
         Default = Color3.fromRGB(140, 130, 255),
@@ -48,7 +52,7 @@ return function(context)
         Default = Color3.fromRGB(255, 170, 80),
     })
     elements:AddLabel({
-        Text = "UI preview only. ESP rendering is not connected yet.",
+        Text = "Team colors override both pickers. Neutral players use custom colors.",
         Style = "Dim",
     })
 

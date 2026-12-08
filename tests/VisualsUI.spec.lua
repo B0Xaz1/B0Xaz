@@ -3,7 +3,7 @@ local sections = {}
 local section = {}
 for _, kind in ipairs({ "Toggle", "Slider", "ColorPicker", "Label" }) do
     section["Add" .. kind] = function(self, config)
-        assert(config.Callback == nil, "Visuals must remain UI-only")
+        assert(config.Callback == nil, "Presentation must not own rendering callbacks")
         return { Kind = kind, Config = config, Section = self.title }
     end
 end
@@ -18,7 +18,7 @@ assert(context.Tabs.Visuals == tab)
 local c = context.Controls.Visuals
 local count = 0
 for _ in pairs(c) do count = count + 1 end
-assert(count == 12)
+assert(count == 13)
 assert(not c.ESP.Config.Default)
 for _, name in ipairs({ "Boxes", "Corners", "Name", "Health", "Distance", "Highlight" }) do
     assert(c[name].Kind == "Toggle" and not c[name].Config.Default)
@@ -30,3 +30,5 @@ assert(c.ESPColor.Kind == "ColorPicker" and c.HighlightColor.Kind == "ColorPicke
 assert(c.ESPColor ~= c.HighlightColor)
 assert(sections.ESP == 1 and sections["ESP Elements"] == 2)
 print("PASS: Visuals ESP controls, defaults, color pickers, grouping, and no callbacks")
+
+assert(not c.UseTeamColors.Config.Default)
