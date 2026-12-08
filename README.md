@@ -254,3 +254,16 @@ lifecycle smoke test does not validate contact geometry or animation playback.
 
 The revised Wall Walk transition/ceiling controls still require Roblox playtesting;
 syntax/lifecycle tests do not establish smooth physics or camera ergonomics.
+
+## Visuals UI (no backend)
+
+`src/Tabs/Visuals.lua` stores controls in `context.Controls.Visuals`:
+- Enable ESP (off), ESP Range (0–5000 studs, default 1000).
+- Exclude Team and Exclude Friends (on by default).
+- Child toggles: Boxes, Corners, Name, Health, Distance, Highlight (all off).
+- Independent ESP Color and Highlight Color pickers.
+
+All values are presentation-only. No overlays, player filtering, distance checks,
+health/name labels, or Highlights are created. The master/child relationship will
+be enforced by the future backend; UI selections can be prepared independently.
+Run `lua tests/VisualsUI.spec.lua` to verify UI controls and defaults.
