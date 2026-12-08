@@ -245,6 +245,12 @@ defaults and are not rolled with the avatar. Server-enforced physics or custom c
 Test in Roblox on flat walls, slopes, wall edges, Space detachment, sprint,
 mode changes, respawn, and unload. In-game physics validation is still required.
 
-Wall Walk corner transitions include a short position correction to clear the new
-face. Complex meshes, thin surfaces, and tight gaps need in-game testing; the
+Wall Walk corner transitions use capped velocity toward a new contact point
+instead of teleporting the root; turning is interpolated with an angular-speed
+limit. Wall controls climb world-up; floor/ceiling controls follow projected
+camera heading and screen-right. The body faces movement and retains its heading
+when idle. The clearance margin is reduced to keep feet closer to the surface. Complex meshes, thin surfaces, and tight gaps need in-game testing; the
 lifecycle smoke test does not validate contact geometry or animation playback.
+
+The revised Wall Walk transition/ceiling controls still require Roblox playtesting;
+syntax/lifecycle tests do not establish smooth physics or camera ergonomics.
