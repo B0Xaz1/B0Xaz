@@ -23,6 +23,8 @@ end
 Enum = {
     KeyCode = { W = "W", A = "A", S = "S", D = "D", Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" },
     CameraType = { Scriptable = "Scriptable" },
+    ContextActionResult = { Pass = "Pass", Sink = "Sink" },
+    UserInputState = { Begin = "Begin", End = "End", Cancel = "Cancel" },
     ContextActionPriority = { High = { Value = 3000 } },
     RenderPriority = { Camera = { Value = 200 }, Last = { Value = 2000 } },
     MouseBehavior = { Default = "Default", LockCurrentPosition = "Locked" },
@@ -120,6 +122,10 @@ print("PASS: free cam exit mouse unlock and late RMB release")
 assert(loadfile("src/Features/FreeCam.lua"))()(context)
 heldKeys.W = true
 controls.FreeCamKey.callback()
+assert(actions.B0Xaz_FreeCamMovement(nil, "Begin", { KeyCode = "W" }) == "Pass",
+    "free cam must not swallow walking input")
+assert(actions.B0Xaz_FreeCamMovement(nil, "End", { KeyCode = "W" }) == "Pass",
+    "walking releases must reach the default controller")
 pre:Fire()
 assert(human.lastMove.Magnitude == 0, "avatar remains still in free cam")
 controls.FreeCamKey.callback()

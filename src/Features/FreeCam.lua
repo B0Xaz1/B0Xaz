@@ -150,18 +150,21 @@ return function(context)
         context.FreeCamActive = true
         camera.CameraType = Enum.CameraType.Scriptable
         for _, code in ipairs(keys) do down[code] = Input:IsKeyDown(code) end
-        -- Sink avatar movement only while free cam is active. Input over a
-        -- textbox/key picker is ignored, and release/cancel clears held keys.
+        -- Preserve the default walking controller's WASD state. Stop avatar
+        -- movement separately, without swallowing its key Begin/End events.
         Actions:BindActionAtPriority(actionName, function(_, state, input)
             if state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
                 down[input.KeyCode] = nil
             elseif state == Enum.UserInputState.Begin and not blocked() then
                 down[input.KeyCode] = true
             end
-            return Enum.ContextActionResult.Sink
+            local code = input.KeyCode
+            local walkingKey = code == Enum.KeyCode.W or code == Enum.KeyCode.A
+                or code == Enum.KeyCode.S or code == Enum.KeyCode.D
+            return walkingKey and Enum.ContextActionResult.Pass or Enum.ContextActionResult.Sink
         end, false, Enum.ContextActionPriority.High.Value + 1, table.unpack(keys))
 
-        RunService:BindToRenderStep(renderName, Enum.RenderPriority.Camera.Value + 1, function(dt)
+        RunService:BindToRenderStep(renderName, Enum.RenderPriority.Last.Value, function(dt)
             if not controls.FreeCam:GetValue() or Workspace.CurrentCamera ~= camera
                 or player.Character ~= character then
                 stop()

@@ -134,3 +134,6 @@ Free Cam also samples held movement keys on entry and every camera update.
 On exit it bridges physically held WASD into normal walking, using both physics
 and post-character updates until release. The avatar remains stationary during
 Free Cam. Chat, focus loss, respawn, reentry, and unload cancel this handoff.
+Free Cam now passes WASD Begin/End through to the default walking controller
+instead of sinking them. Avatar movement is zeroed separately at the end of the
+render pipeline and before physics, preserving controller state for the exit.
