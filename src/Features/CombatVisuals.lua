@@ -14,7 +14,7 @@ return function(context)
     local circle = create("Frame", { Name = "AimFOV", AnchorPoint = Vector2.new(0.5,0.5),
         BackgroundTransparency = 1, Visible = false, ZIndex = 10 }, overlay)
     create("UICorner", { CornerRadius = UDim.new(1,0) }, circle)
-    create("UIStroke", { Color = Color3.fromRGB(230,230,255), Thickness = 1,
+    local circleStroke = create("UIStroke", { Color = Color3.fromRGB(230,230,255), Thickness = 1,
         Transparency = 0.2 }, circle)
     local highlight = create("Highlight", { Name = "B0XazCombatTarget", Enabled = false,
         FillColor = Color3.fromRGB(255,50,50), OutlineColor = Color3.fromRGB(255,50,50),
@@ -28,6 +28,8 @@ return function(context)
     create("UICorner", { CornerRadius = UDim.new(1,0) }, dotFrame)
     local renderName = "B0Xaz_CombatVisuals"
     RunService:BindToRenderStep(renderName, Enum.RenderPriority.Camera.Value + 4, function()
+        circleStroke.Color = c.FOVColor:GetValue()
+        circleStroke.Transparency = c.FOVTransparency:GetValue() / 100
         local camera = Workspace.CurrentCamera
         circle.Visible = camera ~= nil and c.ShowAimFOV:GetValue() and c.AimFOV:GetValue() > 0
         if camera then

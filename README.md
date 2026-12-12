@@ -310,3 +310,8 @@ not merely a retained candidate. Release aim/lose target/focus/respawn to clear.
 `src/Features/CombatVisuals.lua` owns rendering and unload cleanup.
 `lua tests/CombatVisuals.spec.lua` checks radius/state/cleanup in mocks; in-game
 visual placement and interaction with ESP highlights still require Roblox testing.
+
+Aim Visuals now groups FOV Size (Radius), FOV Circle Color, and FOV Transparency.
+Size reuses the existing AimFOV value (0–500 px), changing the displayed radius
+and actual targeting radius together. Transparency is 0% opaque to 100% invisible,
+default 20%. Color/transparency update live and do not alter target selection.

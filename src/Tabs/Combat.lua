@@ -24,14 +24,6 @@ return function(context)
     controls.AimKey.Key = nil
     controls.AimKey.MouseButton = Enum.UserInputType.MouseButton2
     controls.AimKey:_paint()
-    controls.AimFOV = aiming:AddSlider({
-        Name = "Aim Field of View",
-        Min = 0,
-        Max = 500,
-        Default = 100,
-        Step = 1,
-        Suffix = " px",
-    })
     controls.AimSmoothing = aiming:AddSlider({
         Name = "Aim Smoothing",
         Min = 0,
@@ -57,6 +49,26 @@ return function(context)
 
     local feedback = tab:AddSection("Aim Visuals", { Column = 2 })
     controls.ShowAimFOV = feedback:AddToggle({ Name = "Show Aim FOV", Default = false })
+    controls.AimFOV = feedback:AddSlider({
+        Name = "FOV Size (Radius)",
+        Min = 0,
+        Max = 500,
+        Default = 100,
+        Step = 1,
+        Suffix = " px",
+    })
+    controls.FOVColor = feedback:AddColorPicker({
+        Name = "FOV Circle Color",
+        Default = Color3.fromRGB(230, 230, 255),
+    })
+    controls.FOVTransparency = feedback:AddSlider({
+        Name = "FOV Transparency",
+        Min = 0,
+        Max = 100,
+        Default = 20,
+        Step = 1,
+        Suffix = "%",
+    })
     controls.TargetIndicator = feedback:AddToggle({ Name = "Target Indicator", Default = false })
     feedback:AddLabel({ Text = "Active target: red highlight and dot. Independent of ESP.", Style = "Dim" })
 

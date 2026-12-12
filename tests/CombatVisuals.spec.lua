@@ -16,10 +16,17 @@ local render,cleanup
 local services={Workspace=world,RunService={BindToRenderStep=function(_,_,_,fn) render=fn end,UnbindFromRenderStep=function() render=nil end}}
 game={GetService=function(_,name) return services[name] end}
 local show,indicator=true,true
-local context={Controls={Combat={ShowAimFOV={GetValue=function() return show end},AimFOV={GetValue=function() return 100 end},TargetIndicator={GetValue=function() return indicator end}}},
+local color = {}
+local transparency = 20
+local context={Controls={Combat={FOVColor={GetValue=function() return color end},FOVTransparency={GetValue=function() return transparency end},ShowAimFOV={GetValue=function() return show end},AimFOV={GetValue=function() return 100 end},TargetIndicator={GetValue=function() return indicator end}}},
     UI={GetScreenGui=function() return {} end,OnDestroy=function(_,fn) cleanup=fn end}}
 assert(loadfile("src/Features/CombatVisuals.lua"))()(context)
 render()
+assert(made[4].Color == color and made[4].Transparency == 0.2)
+transparency = 85
+color = {}
+render()
+assert(made[4].Color == color and made[4].Transparency == 0.85, "appearance changes apply live")
 local circle, highlight, dot=made[2],made[5],made[6]
 assert(circle.Visible and circle.Size.X==200 and not highlight.Enabled)
 local human={Health=100}
