@@ -1,5 +1,6 @@
 -- Shared client-side targeting and camera aiming; no automatic firing.
 return function(context)
+    local GuiService = game:GetService("GuiService")
     local Players = game:GetService("Players")
     local Input = game:GetService("UserInputService")
     local RunService = game:GetService("RunService")
@@ -111,7 +112,7 @@ return function(context)
                 if not entry or entry.Expires <= os.clock() then cacheFriend(other) end
             end
         end
-        local center = camera.ViewportSize * 0.5
+        local center = Input:GetMouseLocation() - GuiService:GetGuiInset()
         local key = c.AimKey:GetKey()
         if key ~= previousAimKey then
             aimToggled = false

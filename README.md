@@ -190,7 +190,7 @@ Run `lua tests/CombatUI.spec.lua` to check controls/grouping and absence of call
 
 Combat backend behavior:
 - Target selection applies team, friend, visibility, range, part, and priority
-  settings. FOV is a pixel radius from viewport center. Torso supports R6 Torso
+  settings. FOV is a pixel radius from the mouse cursor, using GUI-inset-corrected viewport coordinates. Torso supports R6 Torso
   and R15 UpperTorso. Unknown/failed friendship lookups exclude targets until a
   successful lookup; friendship results refresh periodically.
 - Aimbot/Target Lock use smoothing (zero snaps). Aim Assist alone enforces gentle
@@ -279,7 +279,7 @@ Combat no longer activates/deactivates equipped Tools.
 ## Click Teleport
 
 Movement has an off-by-default Click Teleport switch and rebindable modifier
-(default Left Ctrl). Hold the modifier and left-click a walkable surface, up to
+(default Left Ctrl). Hold the modifier and left-click a surface, up to
 5000 studs from the camera. The destination includes R6/R15 standing clearance,
 preserves upright heading, checks character bounds for collidable BasePart
 obstacles, and clears velocity. There is a 0.25-second input cooldown.
@@ -302,7 +302,7 @@ Float's vertical target lead cap is increased so it can reach the boosted speed.
 ## Combat visual feedback
 
 Aim Visuals has off-by-default Show Aim FOV and Target Indicator switches.
-The FOV circle is centered on the viewport, with radius matching Aim Field of
+The FOV circle follows the mouse cursor, with radius matching Aim Field of
 View. It can be shown while aiming is inactive for tuning. Target Indicator uses
 an independent red Highlight and a small red dot above the current target's head;
 it does not require ESP. Only a target actively selected by Combat is marked,
@@ -315,3 +315,15 @@ Aim Visuals now groups FOV Size (Radius), FOV Circle Color, and FOV Transparency
 Size reuses the existing AimFOV value (0–500 px), changing the displayed radius
 and actual targeting radius together. Transparency is 0% opaque to 100% invisible,
 default 20%. Color/transparency update live and do not alter target selection.
+
+Click Teleport now accepts walls and undersides as well as floors/slopes. Wall
+placement offsets the upright character along the surface normal using its
+projected bounds, while keeping the obstruction check. It does not attach you to
+the surface: normal gravity resumes, so a wall destination may lead to falling.
+
+Combat's Closest to Mouse priority and FOV eligibility use mouse position rather
+than viewport center. The circle uses the same inset correction. Closest to Player
+still ranks by world distance among eligible targets. Aim Visuals includes live
+FOV Thickness (1–10 px, default 1). Mock tests cover cursor-following with a
+nonzero GUI inset and live thickness. Wall teleport geometry and actual target
+selection still require in-game verification.

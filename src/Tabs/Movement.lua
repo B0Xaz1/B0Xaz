@@ -74,7 +74,7 @@ return function(context)
         Default = Enum.KeyCode.LeftControl,
     })
     teleport:AddLabel({
-        Text = "Hold the modifier and left-click a floor to teleport. Max reach: 5000 studs.",
+        Text = "Hold the modifier and left-click a surface to teleport. Max reach: 5000 studs.",
         Style = "Dim",
     })
 

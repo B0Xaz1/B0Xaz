@@ -1,4 +1,4 @@
--- Hold the assigned modifier and left-click a walkable surface.
+-- Hold the assigned modifier and left-click a surface.
 return function(context)
     local Players = game:GetService("Players")
     local Input = game:GetService("UserInputService")
@@ -68,7 +68,7 @@ return function(context)
         params.FilterDescendantsInstances = exclude
         params.RespectCanCollide = true
         local hit = Workspace:Raycast(ray.Origin, ray.Direction * 5000, params)
-        if not hit or hit.Normal.Y < 0.55 then notify("Click a walkable floor or slope.") return end
+        if not hit then notify("No surface at that location.") return end
         local leg = character:FindFirstChild("Left Leg") or character:FindFirstChild("Right Leg")
         local clearance = human.HipHeight + root.Size.Y/2 + (leg and leg.Size.Y or 0) + 0.15
         local position = hit.Position + Vector3.new(0, clearance, 0)
@@ -79,6 +79,19 @@ return function(context)
         -- Check the character's actual bounds at the proposed root transform.
         local bounds, size = character:GetBoundingBox()
         local relative = root.CFrame:ToObjectSpace(bounds)
+        if hit.Normal.Y < 0.55 then
+            -- For walls/undersides offset the upright character along the hit
+            -- normal by its projected bounding-box half-extent, not hip height.
+            local rotation = CFrame.lookAt(Vector3.zero, forward.Unit)
+            local box = rotation * relative
+            local n = hit.Normal
+            local extent = math.abs(box.RightVector:Dot(n)) * size.X/2
+                + math.abs(box.UpVector:Dot(n)) * size.Y/2
+                + math.abs(box.LookVector:Dot(n)) * size.Z/2
+            local offset = extent + 0.2 - box.Position:Dot(n)
+            position = hit.Position + n * offset
+            goal = CFrame.lookAt(position, position + forward.Unit)
+        end
         local overlap = OverlapParams.new()
         overlap.FilterType = Enum.RaycastFilterType.Exclude
         overlap.FilterDescendantsInstances = { character }

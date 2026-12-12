@@ -1,5 +1,7 @@
 -- Visual feedback only; target selection remains owned by Combat.lua.
 return function(context)
+    local Input = game:GetService("UserInputService")
+    local GuiService = game:GetService("GuiService")
     local RunService = game:GetService("RunService")
     local Workspace = game:GetService("Workspace")
     local c = context.Controls.Combat
@@ -28,12 +30,13 @@ return function(context)
     create("UICorner", { CornerRadius = UDim.new(1,0) }, dotFrame)
     local renderName = "B0Xaz_CombatVisuals"
     RunService:BindToRenderStep(renderName, Enum.RenderPriority.Camera.Value + 4, function()
+        circleStroke.Thickness = c.FOVThickness:GetValue()
         circleStroke.Color = c.FOVColor:GetValue()
         circleStroke.Transparency = c.FOVTransparency:GetValue() / 100
         local camera = Workspace.CurrentCamera
         circle.Visible = camera ~= nil and c.ShowAimFOV:GetValue() and c.AimFOV:GetValue() > 0
         if camera then
-            local center = camera.ViewportSize * 0.5
+            local center = Input:GetMouseLocation() - GuiService:GetGuiInset()
             circle.Position = UDim2.fromOffset(center.X,center.Y)
             local diameter = c.AimFOV:GetValue() * 2
             circle.Size = UDim2.fromOffset(diameter,diameter)

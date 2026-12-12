@@ -69,6 +69,14 @@ return function(context)
         Step = 1,
         Suffix = "%",
     })
+    controls.FOVThickness = feedback:AddSlider({
+        Name = "FOV Thickness",
+        Min = 1,
+        Max = 10,
+        Default = 1,
+        Step = 1,
+        Suffix = " px",
+    })
     controls.TargetIndicator = feedback:AddToggle({ Name = "Target Indicator", Default = false })
     feedback:AddLabel({ Text = "Active target: red highlight and dot. Independent of ESP.", Style = "Dim" })
 
@@ -86,8 +94,8 @@ return function(context)
     })
     controls.TargetPriority = targeting:AddDropdown({
         Name = "Target Priority",
-        Options = { "Closest to Crosshair", "Closest to Player" },
-        Default = "Closest to Crosshair",
+        Options = { "Closest to Mouse", "Closest to Player" },
+        Default = "Closest to Mouse",
     })
     controls.TargetPart = targeting:AddDropdown({
         Name = "Target Part Selector",

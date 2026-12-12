@@ -23,7 +23,7 @@ for _, control in pairs(context.Controls.Combat) do
     count = count + 1
     assert(control.Config.Name)
 end
-assert(count == 19, "expected 8 toggles, 6 sliders, 1 keybind, 3 dropdowns, and 1 color picker")
+assert(count == 20, "expected 8 toggles, 7 sliders, 1 keybind, 3 dropdowns, and 1 color picker")
 assert(context.Controls.Combat.PredictionX.Section == "Aiming")
 assert(context.Controls.Combat.PredictionY.Section == "Aiming")
 assert(sections.Aiming == 1 and sections.Targeting == 2)
@@ -42,3 +42,5 @@ assert(not context.Controls.Combat.TargetIndicator.Config.Default)
 
 assert(context.Controls.Combat.AimFOV.Section == "Aim Visuals")
 assert(context.Controls.Combat.FOVTransparency.Config.Default == 20)
+
+assert(context.Controls.Combat.FOVThickness.Config.Min == 1 and context.Controls.Combat.FOVThickness.Config.Max == 10)
