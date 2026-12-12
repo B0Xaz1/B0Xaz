@@ -335,3 +335,9 @@ AbsolutePosition, not a hard-coded top-bar subtraction. The cursor only selects
 the target: aiming still rotates camera LookVector toward the predicted target,
 with Aim Smoothing controlling convergence to screen center. No mouse input is
 synthesized. Custom games can still override camera behavior and need testing.
+
+Combat feedback uses its own sibling ScreenGui with IgnoreGuiInset and (where
+supported) ScreenInsets.None, with no menu UIScale/layout ancestors. FOV center is
+mapped from the mouse into that canvas using its actual origin and dimensions.
+The entire dedicated ScreenGui is destroyed on unload. This isolates cursor
+alignment from library GUI layout and device safe-area settings.

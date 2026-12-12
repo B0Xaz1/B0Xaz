@@ -10,8 +10,19 @@ return function(context)
         obj.Parent = parent
         return obj
     end
+    -- Use a sibling ScreenGui: the menu's root may contain layout/scale objects
+    -- or safe-area settings that shift a full-screen child overlay.
+    local menuGui = context.UI:GetScreenGui()
+    local screen = create("ScreenGui", { Name = "B0XazCombatVisuals", ResetOnSpawn = false,
+        IgnoreGuiInset = true, DisplayOrder = menuGui.DisplayOrder + 1,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, menuGui.Parent)
+    pcall(function()
+        screen.ScreenInsets = Enum.ScreenInsets.None
+        screen.ClipToDeviceSafeArea = false
+    end)
     local overlay = create("Frame", { Name = "CombatVisuals", BackgroundTransparency = 1,
-        Size = UDim2.fromScale(1,1) }, context.UI:GetScreenGui())
+        BorderSizePixel = 0, Position = UDim2.fromOffset(0,0),
+        Size = UDim2.fromScale(1,1) }, screen)
     local circle = create("Frame", { Name = "AimFOV", AnchorPoint = Vector2.new(0.5,0.5),
         BackgroundTransparency = 1, Visible = false, ZIndex = 10 }, overlay)
     create("UICorner", { CornerRadius = UDim.new(1,0) }, circle)
@@ -37,8 +48,12 @@ return function(context)
         if camera then
             -- AbsolutePosition already reflects the actual GUI inset/origin.
             -- Avoid subtracting the top bar twice for IgnoreGuiInset ScreenGuis.
-            local center = Input:GetMouseLocation() - overlay.AbsolutePosition
-            circle.Position = UDim2.fromOffset(center.X,center.Y)
+            local center = Input:GetMouseLocation()
+            -- Scale coordinates account for actual full-screen canvas dimensions
+            -- without inheriting any menu UIScale or top-bar offset.
+            local origin, size = overlay.AbsolutePosition, overlay.AbsoluteSize
+            local x, y = center.X - origin.X, center.Y - origin.Y
+            circle.Position = UDim2.fromScale(x / math.max(1,size.X), y / math.max(1,size.Y))
             local diameter = c.AimFOV:GetValue() * 2
             circle.Size = UDim2.fromOffset(diameter,diameter)
         end
@@ -55,6 +70,6 @@ return function(context)
     context.UI:OnDestroy(function()
         RunService:UnbindFromRenderStep(renderName)
         highlight:Destroy()
-        overlay:Destroy()
+        screen:Destroy()
     end)
 end
