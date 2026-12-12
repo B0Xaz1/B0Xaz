@@ -28,6 +28,7 @@ local setupVehicleFly = loadModule("src/Features/VehicleFly.lua")
 local setupCombat = loadModule("src/Features/Combat.lua")
 local setupWallWalk = loadModule("src/Features/WallWalk.lua")
 local setupESP = loadModule("src/Features/ESP.lua")
+local setupClickTeleport = loadModule("src/Features/ClickTeleport.lua")
 local tabBuilders = {
     loadModule("src/Tabs/Movement.lua"),
     loadModule("src/Tabs/Combat.lua"),
@@ -55,5 +56,6 @@ setupVehicleFly(context)
 setupCombat(context)
 setupWallWalk(context)
 setupESP(context)
+setupClickTeleport(context)
 
 return context

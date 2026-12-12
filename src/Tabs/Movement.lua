@@ -64,6 +64,20 @@ return function(context)
         Style = "Dim",
     })
 
+    local teleport = tab:AddSection("Click Teleport", { Column = 1 })
+    controls.ClickTeleport = teleport:AddToggle({
+        Name = "Click Teleport",
+        Default = false,
+    })
+    controls.ClickTeleportKey = teleport:AddKeybind({
+        Name = "Teleport Modifier",
+        Default = Enum.KeyCode.LeftControl,
+    })
+    teleport:AddLabel({
+        Text = "Hold the modifier and left-click a floor to teleport. Max reach: 5000 studs.",
+        Style = "Dim",
+    })
+
     local sprint = tab:AddSection("Sprint", { Column = 1 })
     controls.Sprint = sprint:AddToggle({
         Name = "Sprint",

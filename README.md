@@ -275,3 +275,18 @@ larger than the body. Syntax/UI/lifecycle tests do not validate visual placement
 
 Automatic shooting/Triggerbot, its keybind, and its delay slider are removed.
 Combat no longer activates/deactivates equipped Tools.
+
+## Click Teleport
+
+Movement has an off-by-default Click Teleport switch and rebindable modifier
+(default Left Ctrl). Hold the modifier and left-click a walkable surface, up to
+5000 studs from the camera. The destination includes R6/R15 standing clearance,
+preserves upright heading, checks character bounds for collidable BasePart
+obstacles, and clears velocity. There is a 0.25-second input cooldown.
+
+Processed GUI clicks, typing, and keybind capture are ignored. Seated/dead/anchored
+characters cannot teleport. Exit Fly, Float, Wall Walk, VFly, and Free Cam first.
+This is client-side; server movement validation can reject/revert it. Bounding-box
+checks are conservative for accessories/meshes and do not fully validate Terrain
+clearance. Test real destinations, slopes, low ceilings, UI clicks, and respawns
+in Roblox. Mock test: `lua tests/ClickTeleport.spec.lua` (guards/cleanup only).
