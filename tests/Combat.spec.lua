@@ -6,7 +6,7 @@ local function signal()
         return {Disconnect=function() e.live=false end}
     end, Fire = function() for _,e in ipairs(entries) do if e.live then e.fn() end end end }
 end
-local player = {CharacterRemoving=signal()}
+local player = {CharacterRemoving=signal(),GetMouse=function() return {X=0,Y=0} end}
 local focused = signal()
 local lost = signal()
 local render, cleanup

@@ -341,3 +341,9 @@ supported) ScreenInsets.None, with no menu UIScale/layout ancestors. FOV center 
 mapped from the mouse into that canvas using its actual origin and dimensions.
 The entire dedicated ScreenGui is destroyed on unload. This isolates cursor
 alignment from library GUI layout and device safe-area settings.
+
+Cursor alignment follow-up: Combat and its FOV overlay now use LocalPlayer:GetMouse()
+X/Y directly. The circle uses pixel offsets without canvas normalization or inset
+subtraction. This replaces the previous GetMouseLocation conversion after an
+in-game screenshot showed a persistent vertical offset. Verify in Roblox; mock
+coordinate tests alone cannot establish the runtime's cursor origin.

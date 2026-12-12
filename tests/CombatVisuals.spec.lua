@@ -15,7 +15,7 @@ local world={CurrentCamera={ViewportSize=viewport}}
 local render,cleanup
 local mouse = {X=125,Y=240}
 local vec = {__sub=function(a,b) return {X=a.X-b.X,Y=a.Y-b.Y} end}
-local services={Workspace=world,UserInputService={GetMouseLocation=function() return setmetatable(mouse,vec) end},
+local services={Players={LocalPlayer={GetMouse=function() return mouse end}},Workspace=world,UserInputService={GetMouseLocation=function() return setmetatable(mouse,vec) end},
     GuiService={GetGuiInset=function() return {X=0,Y=36} end},RunService={BindToRenderStep=function(_,_,_,fn) render=fn end,UnbindFromRenderStep=function() render=nil end}}
 game={GetService=function(_,name) return services[name] end}
 local show,indicator=true,true
@@ -34,14 +34,14 @@ render()
 assert(made[5].Color == color and made[5].Transparency == 0.85, "appearance changes apply live")
 local circle, highlight, dot=made[3],made[6],made[7]
 assert(circle.Visible and circle.Size.X==200 and not highlight.Enabled)
-assert(circle.Position.X==125/800 and circle.Position.Y==240/600, "IgnoreGuiInset circle aligns with raw cursor")
+assert(circle.Position.X==125 and circle.Position.Y==240, "circle uses game cursor directly")
 assert(made[5].Thickness==4, "thickness updates live")
-mouse = {X=700,Y=500}
+mouse.X, mouse.Y = 700,500
 render()
-assert(circle.Position.X==700/800 and circle.Position.Y==500/600, "circle follows cursor")
+assert(circle.Position.X==700 and circle.Position.Y==500, "circle follows cursor")
 made[2].AbsolutePosition={X=10,Y=36}
 render()
-assert(circle.Position.X==690/800 and circle.Position.Y==464/600, "nonzero GUI origin is accounted for")
+assert(circle.Position.X==700 and circle.Position.Y==500, "legacy cursor is not mixed with GUI origin corrections")
 local human={Health=100}
 local head={}
 local character={FindFirstChildOfClass=function() return human end,FindFirstChild=function() return head end}

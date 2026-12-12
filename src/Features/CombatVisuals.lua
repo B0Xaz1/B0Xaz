@@ -1,6 +1,6 @@
 -- Visual feedback only; target selection remains owned by Combat.lua.
 return function(context)
-    local Input = game:GetService("UserInputService")
+    local mouse = game:GetService("Players").LocalPlayer:GetMouse()
     local RunService = game:GetService("RunService")
     local Workspace = game:GetService("Workspace")
     local c = context.Controls.Combat
@@ -46,14 +46,9 @@ return function(context)
         local camera = Workspace.CurrentCamera
         circle.Visible = camera ~= nil and c.ShowAimFOV:GetValue() and c.AimFOV:GetValue() > 0
         if camera then
-            -- AbsolutePosition already reflects the actual GUI inset/origin.
-            -- Avoid subtracting the top bar twice for IgnoreGuiInset ScreenGuis.
-            local center = Input:GetMouseLocation()
-            -- Scale coordinates account for actual full-screen canvas dimensions
-            -- without inheriting any menu UIScale or top-bar offset.
-            local origin, size = overlay.AbsolutePosition, overlay.AbsoluteSize
-            local x, y = center.X - origin.X, center.Y - origin.Y
-            circle.Position = UDim2.fromScale(x / math.max(1,size.X), y / math.max(1,size.Y))
+            -- Use Roblox's legacy game cursor directly; do not mix it with
+            -- UserInputService's window coordinates or normalize by canvas size.
+            circle.Position = UDim2.fromOffset(mouse.X, mouse.Y)
             local diameter = c.AimFOV:GetValue() * 2
             circle.Size = UDim2.fromOffset(diameter,diameter)
         end
