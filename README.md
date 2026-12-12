@@ -177,7 +177,7 @@ Mock smoke test: `lua tests/VehicleFly.spec.lua`.
 
 ## Combat
 
-`src/Tabs/Combat.lua` creates 15 controls, tracked in `context.Controls.Combat`:
+`src/Tabs/Combat.lua` creates 17 controls, tracked in `context.Controls.Combat`:
 - Aiming: Aimbot, Aim Assist, Target Lock, Aim Keybind (right mouse), Hold/Toggle activation, Aim Field of
   View (0–500 px), and Aim Smoothing (0–100).
 - Aiming also includes grouped X/Y prediction sliders (0–1, step 0.001, default 0).
@@ -297,3 +297,16 @@ horizontal WalkSpeed, replacing rather than stacking its normal sprint bonus.
 Release Shift to return to the base speed; idle hover stays stationary. Left
 Shift is recommended because Right Shift is also the menu visibility shortcut.
 Float's vertical target lead cap is increased so it can reach the boosted speed.
+
+
+## Combat visual feedback
+
+Aim Visuals has off-by-default Show Aim FOV and Target Indicator switches.
+The FOV circle is centered on the viewport, with radius matching Aim Field of
+View. It can be shown while aiming is inactive for tuning. Target Indicator uses
+an independent red Highlight and a small red dot above the current target's head;
+it does not require ESP. Only a target actively selected by Combat is marked,
+not merely a retained candidate. Release aim/lose target/focus/respawn to clear.
+`src/Features/CombatVisuals.lua` owns rendering and unload cleanup.
+`lua tests/CombatVisuals.spec.lua` checks radius/state/cleanup in mocks; in-game
+visual placement and interaction with ESP highlights still require Roblox testing.

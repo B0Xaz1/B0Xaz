@@ -22,7 +22,7 @@ for _, control in pairs(context.Controls.Combat) do
     count = count + 1
     assert(control.Config.Name)
 end
-assert(count == 15, "expected 6 toggles, 5 sliders, 1 keybind, and 3 dropdowns")
+assert(count == 17, "expected 8 toggles, 5 sliders, 1 keybind, and 3 dropdowns")
 assert(context.Controls.Combat.PredictionX.Section == "Aiming")
 assert(context.Controls.Combat.PredictionY.Section == "Aiming")
 assert(sections.Aiming == 1 and sections.Targeting == 2)
@@ -35,3 +35,6 @@ assert(not context.Controls.Combat.Aimbot.Config.Default)
 assert(context.Controls.Combat.AimMethod == nil, "removed aim method selector")
 
 assert(not context.Controls.Combat.Triggerbot and not context.Controls.Combat.TriggerbotKey and not context.Controls.Combat.TriggerDelay)
+
+assert(not context.Controls.Combat.ShowAimFOV.Config.Default)
+assert(not context.Controls.Combat.TargetIndicator.Config.Default)

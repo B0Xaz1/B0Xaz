@@ -26,7 +26,10 @@ return function(context)
     end
     for _, other in ipairs(Players:GetPlayers()) do cacheFriend(other) end
     connections[#connections + 1] = Players.PlayerAdded:Connect(cacheFriend)
-    connections[#connections + 1] = Players.PlayerRemoving:Connect(function(other) friends[other] = nil end)
+    connections[#connections + 1] = Players.PlayerRemoving:Connect(function(other)
+        friends[other] = nil
+        if context.CombatTarget == other then context.CombatTarget = nil end
+    end)
 
     local function blocked()
         if not focused or Input:GetFocusedTextBox() or context.FreeCamActive then return true end
@@ -42,6 +45,7 @@ return function(context)
     local function reset()
         aimToggled = false
         locked = nil
+        context.CombatTarget = nil
     end
 
     previousAimKey = c.AimKey:GetKey()
@@ -96,6 +100,7 @@ return function(context)
     local refreshAt = 0
     RunService:BindToRenderStep(renderName, Enum.RenderPriority.Camera.Value + 2, function(dt)
         if destroyed then return end
+        context.CombatTarget = nil
         if blocked() then reset() return end
         local camera = Workspace.CurrentCamera
         if not camera then reset() return end
@@ -133,6 +138,7 @@ return function(context)
             end
             locked = c.TargetLock:GetValue() and chosen or nil
             if chosenPart then
+                context.CombatTarget = chosen
                 local v = chosenPart.AssemblyLinearVelocity
                 local target = chosenPart.Position + Vector3.new(v.X * c.PredictionX:GetValue(),
                     v.Y * c.PredictionY:GetValue(), v.Z * c.PredictionX:GetValue())

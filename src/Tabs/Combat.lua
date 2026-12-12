@@ -55,6 +55,11 @@ return function(context)
         Step = 0.001,
     })
 
+    local feedback = tab:AddSection("Aim Visuals", { Column = 2 })
+    controls.ShowAimFOV = feedback:AddToggle({ Name = "Show Aim FOV", Default = false })
+    controls.TargetIndicator = feedback:AddToggle({ Name = "Target Indicator", Default = false })
+    feedback:AddLabel({ Text = "Active target: red highlight and dot. Independent of ESP.", Style = "Dim" })
+
     local targeting = tab:AddSection("Targeting", { Column = 2 })
     controls.TeamCheck = targeting:AddToggle({ Name = "Team Check", Default = true })
     controls.VisibilityCheck = targeting:AddToggle({ Name = "Visibility Check", Default = true })
