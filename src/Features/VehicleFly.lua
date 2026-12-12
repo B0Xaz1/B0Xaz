@@ -110,7 +110,7 @@ return function(context)
         if direction.Magnitude > 1 then direction = direction.Unit end
         local idle = direction.Magnitude < 0.001
         velocity.Enabled = not idle
-        velocity.VectorVelocity = direction * controls.VehicleFlySpeed:GetValue()
+        velocity.VectorVelocity = direction * (controls.VehicleFlySpeed:GetValue() + ((Input:IsKeyDown(Enum.KeyCode.LeftShift) or Input:IsKeyDown(Enum.KeyCode.RightShift)) and 50 or 0))
         if idle then
             if not hover.Enabled then hover.Position = root.Position end
             hover.Enabled = true

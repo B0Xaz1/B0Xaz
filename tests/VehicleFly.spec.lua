@@ -19,7 +19,7 @@ Vector3.zero = Vector3.new(0,0,0)
 math.clamp = function(x,a,b) return math.max(a,math.min(b,x)) end
 Enum = { KeyCode = {}, ContextActionResult = {Sink=1}, ContextActionPriority = {High={Value=1}},
     ActuatorRelativeTo={World=1}, VelocityConstraintMode={Vector=1}, OrientationAlignmentMode={OneAttachment=1}, PositionAlignmentMode={OneAttachment=1} }
-for _, k in ipairs({"W","A","S","D","Q","E","Space","LeftControl"}) do Enum.KeyCode[k]=k end
+for _, k in ipairs({"W","A","S","D","Q","E","Space","LeftControl","LeftShift","RightShift"}) do Enum.KeyCode[k]=k end
 local made = {}
 Instance = { new = function(class)
     local obj = {ClassName=class,Enabled=true,Destroy=function(self) self.Parent=nil end}
@@ -49,6 +49,12 @@ human.SeatPart=seat
 pressed.W=true
 c.VehicleFlyKey.callback()
 assert(context.VehicleFlyActive and bound and made[2].VectorVelocity.Y>0)
+pressed.LeftShift=true
+pre:Fire()
+assert(math.abs(made[2].VectorVelocity.Magnitude-100)<0.001, "VFly Shift adds 50")
+pressed.LeftShift=false
+pre:Fire()
+assert(math.abs(made[2].VectorVelocity.Magnitude-50)<0.001, "VFly release restores base")
 pressed.W=false
 pressed.Space=true
 pressed.LeftControl=true

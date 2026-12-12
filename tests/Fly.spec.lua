@@ -23,7 +23,7 @@ Vector3.zero = Vector3.new(0, 0, 0)
 CFrame = { lookAt = function(_, direction) return direction end }
 math.clamp = function(v, lo, hi) return math.max(lo, math.min(hi, v)) end
 Enum = {
-    KeyCode = { W = "W", A = "A", S = "S", D = "D", Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" }, UserInputState = { Begin = "Begin", End = "End", Change = "Change" },
+    KeyCode = { LeftShift = "LeftShift", RightShift = "RightShift", W = "W", A = "A", S = "S", D = "D", Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" }, UserInputState = { Begin = "Begin", End = "End", Change = "Change" },
     UserInputType = { Touch = { Name = "Touch" } },
     ContextActionResult = { Sink = "Sink", Pass = "Pass" }, ContextActionPriority = { High = { Value = 3000 } },
     PositionAlignmentMode = { OneAttachment = 1 }, ForceLimitMode = { PerAxis = 1 },
@@ -86,6 +86,12 @@ assert(velocity.VectorVelocity.Magnitude == 0, "idle hovers")
 assert(action(nil, "Begin", { KeyCode = "D" }) == "Pass", "WASD reaches walking controller")
 pre:Fire()
 assert(velocity.VectorVelocity.X == 50)
+heldKeys.LeftShift = true
+pre:Fire()
+assert(velocity.VectorVelocity.X == 100, "Fly Shift adds 50")
+heldKeys.LeftShift = false
+pre:Fire()
+assert(velocity.VectorVelocity.X == 50, "Fly release restores base")
 action(nil, "Begin", { KeyCode = "E" })
 pre:Fire()
 assert(velocity.VectorVelocity.Y > 0 and math.abs(velocity.VectorVelocity.Magnitude - 50) < 0.001)

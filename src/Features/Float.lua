@@ -23,6 +23,7 @@ return function(context)
     end
 
     local function stop()
+        context.FloatActive = false
         Actions:UnbindAction(actionName)
         up, down = false, false
         if align then align:Destroy() end
@@ -31,6 +32,7 @@ return function(context)
     end
 
     local function start(nextRoot)
+        context.FloatActive = true
         root = nextRoot
         targetY = root.Position.Y
         -- Cancel falling momentum on activation, but keep horizontal motion.
@@ -81,7 +83,8 @@ return function(context)
         if math.abs(root.Position.Y - targetY) > 20 then targetY = root.Position.Y end
         local direction = (up and 1 or 0) - (down and 1 or 0)
         if direction ~= 0 then
-            local step = direction * verticalSpeed * math.min(dt, 0.1)
+            local boost = (Input:IsKeyDown(Enum.KeyCode.LeftShift) or Input:IsKeyDown(Enum.KeyCode.RightShift)) and 50 or 0
+            local step = direction * (verticalSpeed + boost) * math.min(dt, 0.1)
             local params = RaycastParams.new()
             params.FilterType = Enum.RaycastFilterType.Exclude
             params.FilterDescendantsInstances = { character }
@@ -94,7 +97,7 @@ return function(context)
             else
                 targetY = targetY + step
                 -- Keep the goal close to the avatar if the body hits an obstacle.
-                targetY = math.clamp(targetY, root.Position.Y - 2, root.Position.Y + 2)
+                targetY = math.clamp(targetY, root.Position.Y - 8, root.Position.Y + 8)
             end
         end
         align.Position = Vector3.new(root.Position.X, targetY, root.Position.Z)

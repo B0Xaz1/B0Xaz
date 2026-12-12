@@ -239,7 +239,7 @@ return function(context)
                 look.Y * f + vertical, look.Z * f + right.Z * s)
         end
         if desired.Magnitude > 1 then desired = desired.Unit end
-        velocity.VectorVelocity = desired * controls.FlySpeed:GetValue()
+        velocity.VectorVelocity = desired * (controls.FlySpeed:GetValue() + ((Input:IsKeyDown(Enum.KeyCode.LeftShift) or Input:IsKeyDown(Enum.KeyCode.RightShift)) and 50 or 0))
         local idle = desired.Magnitude < 0.001
         -- Let position hold own idle physics instead of two constraints fighting.
         velocity.Enabled = not idle

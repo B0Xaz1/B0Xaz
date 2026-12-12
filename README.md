@@ -290,3 +290,10 @@ This is client-side; server movement validation can reject/revert it. Bounding-b
 checks are conservative for accessories/meshes and do not fully validate Terrain
 clearance. Test real destinations, slopes, low ceilings, UI clicks, and respawns
 in Roblox. Mock test: `lua tests/ClickTeleport.spec.lua` (guards/cleanup only).
+
+Hold either Shift key for a +50 studs/second boost in Free Cam, Fly, and VFly,
+added to that mode's speed slider. Float gains +50 on Q/E vertical speed and
+horizontal WalkSpeed, replacing rather than stacking its normal sprint bonus.
+Release Shift to return to the base speed; idle hover stays stationary. Left
+Shift is recommended because Right Shift is also the menu visibility shortcut.
+Float's vertical target lead cap is increased so it can reach the boosted speed.

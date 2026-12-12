@@ -21,7 +21,7 @@ local function control(value)
     }
 end
 Enum = {
-    KeyCode = { W = "W", A = "A", S = "S", D = "D", Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" },
+    KeyCode = { LeftShift = "LeftShift", RightShift = "RightShift", W = "W", A = "A", S = "S", D = "D", Q = "Q", E = "E", Space = "Space", LeftControl = "Ctrl" },
     CameraType = { Scriptable = "Scriptable" },
     ContextActionResult = { Pass = "Pass", Sink = "Sink" },
     UserInputState = { Begin = "Begin", End = "End", Cancel = "Cancel" },

@@ -190,7 +190,7 @@ return function(context)
             local rotation = CFrame.fromOrientation(pitch, yaw, 0)
             if direction.Magnitude > 0 then
                 position = position + rotation:VectorToWorldSpace(direction.Unit)
-                    * controls.FreeCamSpeed:GetValue() * math.min(dt, 0.1)
+                    * (controls.FreeCamSpeed:GetValue() + ((Input:IsKeyDown(Enum.KeyCode.LeftShift) or Input:IsKeyDown(Enum.KeyCode.RightShift)) and 50 or 0)) * math.min(dt, 0.1)
             end
             camera.CameraType = Enum.CameraType.Scriptable
             camera.CFrame = CFrame.new(position) * rotation

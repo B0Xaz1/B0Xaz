@@ -14,7 +14,7 @@ end
 Vector3 = { new = function(x, y, z) return { X = x, Y = y, Z = z } end }
 math.clamp = function(v, lo, hi) return math.max(lo, math.min(hi, v)) end
 Enum = {
-    KeyCode = { Q = "Q", E = "E" }, UserInputState = { Begin = "Begin", End = "End", Change = "Change" },
+    KeyCode = { LeftShift = "LeftShift", RightShift = "RightShift", Q = "Q", E = "E" }, UserInputState = { Begin = "Begin", End = "End", Change = "Change" },
     ContextActionResult = { Sink = "Sink" }, ContextActionPriority = { High = { Value = 3000 } },
     PositionAlignmentMode = { OneAttachment = 1 }, ForceLimitMode = { PerAxis = 1 },
     ActuatorRelativeTo = { World = 1 }, RaycastFilterType = { Exclude = 1 },
@@ -27,7 +27,8 @@ Instance = { new = function(class)
     return obj
 end }
 local pre = signal()
-local input = { WindowFocusReleased = signal(), TextBoxFocused = signal(), GetFocusedTextBox = function() return nil end }
+local shift = false
+local input = { IsKeyDown = function(_, key) return shift and key == "LeftShift" end, WindowFocusReleased = signal(), TextBoxFocused = signal(), GetFocusedTextBox = function() return nil end }
 local root = { Position = Vector3.new(0, 10, 0), AssemblyLinearVelocity = Vector3.new(4, -30, 5), CFrame = {}, Size = {} }
 local human = { RootPart = root, Health = 100, Sit = false }
 local character = { FindFirstChildOfClass = function() return human end }

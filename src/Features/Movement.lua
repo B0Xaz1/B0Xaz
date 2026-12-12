@@ -83,7 +83,10 @@ return function(context)
             return
         end
         local speed = controls.WalkSpeed:GetValue()
-        if sprinting() and not isTypingOrBinding() then
+        if context.FloatActive then
+            if not isTypingOrBinding() and (Input:IsKeyDown(Enum.KeyCode.LeftShift)
+                or Input:IsKeyDown(Enum.KeyCode.RightShift)) then speed = speed + 50 end
+        elseif sprinting() and not isTypingOrBinding() then
             speed = speed + controls.SprintSpeed:GetValue()
         end
         if humanoid.WalkSpeed ~= speed then
