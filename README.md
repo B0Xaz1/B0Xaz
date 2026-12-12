@@ -347,3 +347,9 @@ X/Y directly. The circle uses pixel offsets without canvas normalization or inse
 subtraction. This replaces the previous GetMouseLocation conversion after an
 in-game screenshot showed a persistent vertical offset. Verify in Roblox; mock
 coordinate tests alone cannot establish the runtime's cursor origin.
+
+FOV positioning now uses an explicit zero-anchor rectangle: top-left equals raw
+GetMouseLocation minus overlay origin minus radius, and size equals twice radius.
+This supersedes the legacy Mouse.X/Y experiment. Regression tests verify that the
+computed circle center remains on the cursor at radii 10/50/200/500, including a
+nonzero overlay origin. Actual pointer alignment still needs in-game verification.

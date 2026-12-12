@@ -1,6 +1,6 @@
 -- Visual feedback only; target selection remains owned by Combat.lua.
 return function(context)
-    local mouse = game:GetService("Players").LocalPlayer:GetMouse()
+    local Input = game:GetService("UserInputService")
     local RunService = game:GetService("RunService")
     local Workspace = game:GetService("Workspace")
     local c = context.Controls.Combat
@@ -23,7 +23,7 @@ return function(context)
     local overlay = create("Frame", { Name = "CombatVisuals", BackgroundTransparency = 1,
         BorderSizePixel = 0, Position = UDim2.fromOffset(0,0),
         Size = UDim2.fromScale(1,1) }, screen)
-    local circle = create("Frame", { Name = "AimFOV", AnchorPoint = Vector2.new(0.5,0.5),
+    local circle = create("Frame", { Name = "AimFOV", AnchorPoint = Vector2.new(0,0),
         BackgroundTransparency = 1, Visible = false, ZIndex = 10 }, overlay)
     create("UICorner", { CornerRadius = UDim.new(1,0) }, circle)
     local circleStroke = create("UIStroke", { Color = Color3.fromRGB(230,230,255), Thickness = 1,
@@ -46,11 +46,15 @@ return function(context)
         local camera = Workspace.CurrentCamera
         circle.Visible = camera ~= nil and c.ShowAimFOV:GetValue() and c.AimFOV:GetValue() > 0
         if camera then
-            -- Use Roblox's legacy game cursor directly; do not mix it with
-            -- UserInputService's window coordinates or normalize by canvas size.
-            circle.Position = UDim2.fromOffset(mouse.X, mouse.Y)
-            local diameter = c.AimFOV:GetValue() * 2
-            circle.Size = UDim2.fromOffset(diameter,diameter)
+            local radius = c.AimFOV:GetValue()
+            local cursor = Input:GetMouseLocation()
+            local origin = overlay.AbsolutePosition
+            -- Explicit top-left = center - radius. Do not rely on AnchorPoint
+            -- during live resizing; changing radius must never move the center.
+            circle.AnchorPoint = Vector2.new(0,0)
+            circle.Size = UDim2.fromOffset(radius * 2, radius * 2)
+            circle.Position = UDim2.fromOffset(cursor.X - origin.X - radius,
+                cursor.Y - origin.Y - radius)
         end
         local target = context.CombatTarget
         local character = target and target.Character

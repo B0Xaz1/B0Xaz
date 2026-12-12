@@ -5,7 +5,6 @@ return function(context)
     local RunService = game:GetService("RunService")
     local Workspace = game:GetService("Workspace")
     local player = Players.LocalPlayer
-    local mouse = player:GetMouse()
     local c = context.Controls.Combat
     local friends = {}
     local connections = {}
@@ -112,7 +111,7 @@ return function(context)
                 if not entry or entry.Expires <= os.clock() then cacheFriend(other) end
             end
         end
-        local center = Vector2.new(mouse.X, mouse.Y)
+        local center = Input:GetMouseLocation()
         local key = c.AimKey:GetKey()
         if key ~= previousAimKey then
             aimToggled = false

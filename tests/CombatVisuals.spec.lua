@@ -22,7 +22,8 @@ local show,indicator=true,true
 local color = {}
 local transparency = 20
 local thickness = 1
-local context={Controls={Combat={FOVThickness={GetValue=function() return thickness end},FOVColor={GetValue=function() return color end},FOVTransparency={GetValue=function() return transparency end},ShowAimFOV={GetValue=function() return show end},AimFOV={GetValue=function() return 100 end},TargetIndicator={GetValue=function() return indicator end}}},
+local radius = 100
+local context={Controls={Combat={FOVThickness={GetValue=function() return thickness end},FOVColor={GetValue=function() return color end},FOVTransparency={GetValue=function() return transparency end},ShowAimFOV={GetValue=function() return show end},AimFOV={GetValue=function() return radius end},TargetIndicator={GetValue=function() return indicator end}}},
     UI={GetScreenGui=function() return {DisplayOrder=100,Parent={}} end,OnDestroy=function(_,fn) cleanup=fn end}}
 assert(loadfile("src/Features/CombatVisuals.lua"))()(context)
 render()
@@ -34,14 +35,20 @@ render()
 assert(made[5].Color == color and made[5].Transparency == 0.85, "appearance changes apply live")
 local circle, highlight, dot=made[3],made[6],made[7]
 assert(circle.Visible and circle.Size.X==200 and not highlight.Enabled)
-assert(circle.Position.X==125 and circle.Position.Y==240, "circle uses game cursor directly")
+assert(circle.Position.X+circle.Size.X/2==125 and circle.Position.Y+circle.Size.Y/2==240, "circle geometric center equals cursor")
 assert(made[5].Thickness==4, "thickness updates live")
 mouse.X, mouse.Y = 700,500
 render()
-assert(circle.Position.X==700 and circle.Position.Y==500, "circle follows cursor")
+assert(circle.Position.X+circle.Size.X/2==700 and circle.Position.Y+circle.Size.Y/2==500, "circle follows cursor")
 made[2].AbsolutePosition={X=10,Y=36}
 render()
-assert(circle.Position.X==700 and circle.Position.Y==500, "legacy cursor is not mixed with GUI origin corrections")
+assert(circle.Position.X+circle.Size.X/2+10==700 and circle.Position.Y+circle.Size.Y/2+36==500, "legacy cursor is not mixed with GUI origin corrections")
+for _, value in ipairs({ 10, 50, 200, 500 }) do
+    radius = value
+    render()
+    assert(circle.Position.X+circle.Size.X/2+10==mouse.X)
+    assert(circle.Position.Y+circle.Size.Y/2+36==mouse.Y, "resizing must preserve cursor center")
+end
 local human={Health=100}
 local head={}
 local character={FindFirstChildOfClass=function() return human end,FindFirstChild=function() return head end}
